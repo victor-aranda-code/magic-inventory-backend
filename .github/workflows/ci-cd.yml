@@ -33,11 +33,15 @@ jobs:
         # PACKAGE_PATH: ruta de los paquetes de destino
         # VERSION: versión sacado del fichero POM
       run: |
-          echo "REPOSITORY=${{ github.repository }}" >> $GITHUB_ENV
+          echo "REPOSITORY=magicinventory" >> $GITHUB_ENV
           echo "VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)" >> $GITHUB_ENV
           echo "PACKAGE_PATH=ghcr.io/${{ github.repository }}" >> $GITHUB_ENV
     # Optional: Uploads the full dependency graph to GitHub to improve the quality of Dependabot alerts this repository can receive
-      
+    - name: Show NAMES
+      run: |
+          echo $REPOSITORY
+          echo $VERSION
+          echo $PACKAGE_PATH
     - name: Login to GitHub Container Registry
       uses: docker/login-action@v3
       with:
@@ -53,9 +57,9 @@ jobs:
         # docker build se construye la imagen de docker a partir del fichero Dockerfile
         # docker tag: se etiqueta la imagen con la versión actual y se establece que es la última
       run: |
-          docker build  -t varanda:$VERSION .
-          docker tag varanda:$VERSION $PACKAGE_PATH:$VERSION
-          docker tag varanda:$VERSION $PACKAGE_PATH:latest
+          docker build  -t $REPOSITORY:$VERSION .
+          docker tag $REPOSITORY:$VERSION $PACKAGE_PATH:$VERSION
+          docker tag $REPOSITORY:$VERSION $PACKAGE_PATH:latest
     - name: Push Docker image to GitHub Container Registry
       run: |
           docker push $PACKAGE_PATH:$VERSION

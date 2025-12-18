@@ -33,9 +33,9 @@ jobs:
         # PACKAGE_PATH: ruta de los paquetes de destino
         # VERSION: versión sacado del fichero POM
       run: |
-          echo "REPOSITORY=magicinventory" >> $GITHUB_ENV
+          echo "REPOSITORY=${{ github.repository }}" >> $GITHUB_ENV
           echo "VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)" >> $GITHUB_ENV
-          echo "PACKAGE_PATH=ghcr.io/magicinventory" >> $GITHUB_ENV
+          echo "PACKAGE_PATH=ghcr.io/${{ github.repository }}/magicinventory" >> $GITHUB_ENV
     # Optional: Uploads the full dependency graph to GitHub to improve the quality of Dependabot alerts this repository can receive
     - name: Show NAMES
       run: |

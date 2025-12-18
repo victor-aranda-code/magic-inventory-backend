@@ -53,9 +53,9 @@ jobs:
         # docker build se construye la imagen de docker a partir del fichero Dockerfile
         # docker tag: se etiqueta la imagen con la versión actual y se establece que es la última
       run: |
-          docker build  -t ${{ github.repository }}:$VERSION .
-          docker tag $REPOSITORY:$VERSION $PACKAGE_PATH:$VERSION
-          docker tag $REPOSITORY:$VERSION $PACKAGE_PATH:latest
+          docker build  -t varanda:$VERSION .
+          docker tag varanda:$VERSION $PACKAGE_PATH:$VERSION
+          docker tag varanda:$VERSION $PACKAGE_PATH:latest
     - name: Push Docker image to GitHub Container Registry
       run: |
           docker push $PACKAGE_PATH:$VERSION

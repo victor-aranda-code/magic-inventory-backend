@@ -12,8 +12,9 @@ public class MagicInventoryApplication {
   public String home() {
     return "Hello Docker World";
   }
-	public static void main(String[] args) {
-		SpringApplication.run(MagicInventoryApplication.class, args);
-	}
+
+  public static void main(String[] args) {
+    SpringApplication.run(MagicInventoryApplication.class, args);
+  }
 
 }

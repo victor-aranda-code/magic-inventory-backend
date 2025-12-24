@@ -7,6 +7,8 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.TextIndexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import com.magicinventory.server.dto.ItemDTO;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -33,6 +35,16 @@ public class Item {
     public Item(String id) {
         this.id = id;
     }
+    public Item(ItemDTO itemDTO) {
+        this.id = itemDTO.getId();
+        this.name = itemDTO.getName();
+        this.category = itemDTO.getCategory();
+        this.datetime = itemDTO.getDatetime();
+        this.location = itemDTO.getLocation();
+        this.description = itemDTO.getDescription();
+        this.imageId = itemDTO.getImageId();
+        this.additionalData = itemDTO.getAdditionalData();
+    }
     @Builder.Default
-    private HashMap<String, Object> additionalData = new HashMap<>();
+    private HashMap<String, String> additionalData = new HashMap<>();
 }

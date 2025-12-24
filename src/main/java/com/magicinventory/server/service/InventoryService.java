@@ -38,13 +38,13 @@ public class InventoryService {
         }
     }
 
-    public String addImage(String item_id, MultipartFile image) throws IOException {
+    public String addImage(String itemId, MultipartFile image) throws IOException {
         if (image.isEmpty()) {
             throw new IOException("Failed to store empty file.");
         }
 
-        Optional<Item> item_related = inventoryRepository.findById(item_id);
-        if (item_related.isEmpty()) {
+        Optional<Item> itemRelated = inventoryRepository.findById(itemId);
+        if (itemRelated.isEmpty()) {
             throw new IOException("Item doesn't exist.");
         }
         // Generate unique filename
@@ -55,10 +55,10 @@ public class InventoryService {
         Map<String, Object> additionalData = new HashMap<>();
         additionalData.put("contentType", image.getContentType());
 
-        String image_id = inventoryRepository.addImage(image.getInputStream(), filename, additionalData);
+        String imageId = inventoryRepository.addImage(image.getInputStream(), filename, additionalData);
 
-        Item item = item_related.get();
-        item.setImageId(image_id);
+        Item item = itemRelated.get();
+        item.setImageId(imageId);
         inventoryRepository.save(item);
 
         return filename;
@@ -81,11 +81,6 @@ public class InventoryService {
 
     public boolean deleteImageByName(String filename) {
         inventoryRepository.deleteImageByName(filename);
-        return true;
-    }
-
-    public boolean updateMetadataById(String id, Item newMetadata) {
-        inventoryRepository.save(newMetadata);
         return true;
     }
 
@@ -123,8 +118,8 @@ public class InventoryService {
     }
 
     public String addItem(Item item) {
-        Item created_item = inventoryRepository.save(item);
-        return created_item.getId();
+        Item createdItem = inventoryRepository.save(item);
+        return createdItem.getId();
     }
 
     public void deleteItemById(String id) {
@@ -141,12 +136,12 @@ public class InventoryService {
     }
 
     public String updateItem(Item item) {
-        Optional<Item> item_related = inventoryRepository.findById(item.getId());
-        if (item_related.isEmpty()) {
+        Optional<Item> itemRelated = inventoryRepository.findById(item.getId());
+        if (itemRelated.isEmpty()) {
             throw new RepositoryInventoryException("Item doesn't exist.");
         }
-        Item updated_item = inventoryRepository.save(item);
-        return updated_item.getId();
+        Item updatedItem = inventoryRepository.save(item);
+        return updatedItem.getId();
     }
 
     public Item findItemById(String id) {

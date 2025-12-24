@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.magicinventory.server.dto.ItemDTO;
 import com.magicinventory.server.exception.RepositoryInventoryException;
 import com.magicinventory.server.model.Item;
 import com.magicinventory.server.service.InventoryService;
@@ -39,9 +40,10 @@ public class InventoryController {
 
     // add Item
     @PostMapping("/item")
-    public ResponseEntity<String> addItem(@RequestBody Item item) {
+    public ResponseEntity<String> addItem(@RequestBody ItemDTO itemDTO) {
         try {
             // Save the file to the directory and get the generated filename
+            Item item = new Item(itemDTO);
             String filename = inventoryService.addItem(item);
             return ResponseEntity.ok("Item added successfully: " + filename);
         } catch (RepositoryInventoryException e) {
@@ -51,11 +53,11 @@ public class InventoryController {
     }
 
     @PostMapping("/image")
-    public ResponseEntity<String> uploadImage(@RequestParam String item_id,
+    public ResponseEntity<String> uploadImage(@RequestParam String itemId,
             @RequestParam("image") MultipartFile image) {
         try {
             // Save the file to the directory and get the generated filename
-            String filename = inventoryService.addImage(item_id, image);
+            String filename = inventoryService.addImage(itemId, image);
             return ResponseEntity.ok("Image uploaded successfully: " + filename);
         } catch (IOException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -65,9 +67,10 @@ public class InventoryController {
 
     // add Item
     @PutMapping("/item")
-    public ResponseEntity<String> updateItem(@RequestBody Item item) {
+    public ResponseEntity<String> updateItem(@RequestBody ItemDTO itemDTO) {
         try {
             // Save the file to the directory and get the generated filename
+            Item item = new Item(itemDTO);
             String filename = inventoryService.updateItem(item);
             return ResponseEntity.ok("Item updated successfully: " + filename);
         } catch (RepositoryInventoryException e) {
@@ -162,8 +165,7 @@ public class InventoryController {
 
     private String getContentTypeFromExtension(String extension) {
         switch (extension) {
-            case "jpg":
-            case "jpeg":
+            case "jpg", "jpeg":
                 return "image/jpeg";
             case "png":
                 return "image/png";

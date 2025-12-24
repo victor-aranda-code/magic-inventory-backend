@@ -13,8 +13,6 @@ import org.springframework.http.MediaType;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,12 +28,16 @@ import org.springframework.web.bind.annotation.RequestBody;
 @RequestMapping("/inventory")
 public class InventoryController {
 
-    @Autowired
     private InventoryService inventoryService;
 
+    
+    public InventoryController(InventoryService inventoryService) {
+        this.inventoryService = inventoryService;
+    }
+    
     @GetMapping("/hello")
     public String getMethodName(@RequestParam String param) {
-        return new String();
+        return "Hola " + param;
     }
 
     // add Item

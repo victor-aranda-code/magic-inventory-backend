@@ -15,7 +15,6 @@ import java.util.UUID;
 
 import jakarta.annotation.PostConstruct;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -25,16 +24,20 @@ import com.magicinventory.server.repository.InventoryRepository;
 
 @Service
 public class InventoryService {
-    @Autowired
-    private InventoryRepository inventoryRepository;
+    private final InventoryRepository inventoryRepository;
     private final Path rootLocation = Paths.get("uploads");
 
+    
+    public InventoryService(InventoryRepository inventoryRepository) {
+        this.inventoryRepository = inventoryRepository;
+    }
+    
     @PostConstruct
     public void init() {
         try {
             Files.createDirectories(rootLocation);
         } catch (IOException e) {
-            throw new RuntimeException("Could not initialize storage", e);
+            throw new RepositoryInventoryException("Could not initialize storage", e);
         }
     }
 

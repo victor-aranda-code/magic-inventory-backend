@@ -35,11 +35,6 @@ public class InventoryController {
         this.inventoryService = inventoryService;
     }
     
-    @GetMapping("/hello")
-    public String getMethodName(@RequestParam String param) {
-        return "Hola " + param;
-    }
-
     // add Item
     @PostMapping("/item")
     public ResponseEntity<String> addItem(@RequestBody ItemDTO itemDTO) {

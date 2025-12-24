@@ -18,6 +18,14 @@ public class ItemDTO {
     private String imageId;
     private HashMap<String, String> additionalData;
     
-    public ItemDTO() {
+    public ItemDTO(String id, String name, String category, LocalDate datetime, String location, String description, String imageId, HashMap<String, String> additionalData) {
+        this.id = id;
+        this.name = name;
+        this.category = category;
+        this.datetime = datetime;
+        this.location = location;
+        this.description = description;
+        this.imageId = imageId;
+        this.additionalData = additionalData;
     }
 }

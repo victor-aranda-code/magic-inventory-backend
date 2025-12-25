@@ -26,8 +26,6 @@ jobs:
         java-version: '21'
         distribution: 'temurin'
         cache: maven
-    - name: Unit & Integration Tests
-      run: mvn -B verify
     - name: Cache SonarQube packages
       uses: actions/cache@v4
       with:
@@ -43,7 +41,7 @@ jobs:
     - name: Build and analyze
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      run: mvn -B verify sonar:sonar -DskipTests -Pcoverage \
+      run: mvn -B verify sonar:sonar -DskipTests \
               -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }} \
               -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }} \
               -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }} \

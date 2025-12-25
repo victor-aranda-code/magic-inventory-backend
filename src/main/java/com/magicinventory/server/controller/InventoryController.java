@@ -37,52 +37,62 @@ public class InventoryController {
     
     // add Item
     @PostMapping("/item")
-    public ResponseEntity<String> addItem(@RequestBody ItemDTO itemDTO) {
+    public ResponseEntity<Item> addItem(@RequestBody ItemDTO itemDTO) {
         try {
             // Save the file to the directory and get the generated filename
+            if(itemDTO == null || itemDTO.getName() == null){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+            }
             Item item = new Item(itemDTO);
-            String filename = inventoryService.addItem(item);
-            return ResponseEntity.ok("Item added successfully: " + filename);
+            Item createdItem = inventoryService.addItem(item);
+            return ResponseEntity.ok(createdItem);
         } catch (RepositoryInventoryException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error adding item: " + e.getMessage());
+                    .body(null);
         }
     }
 
     @PostMapping("/image")
-    public ResponseEntity<String> uploadImage(@RequestParam String itemId,
+    public ResponseEntity<Item> uploadImage(@RequestParam String itemId,
             @RequestParam("image") MultipartFile image) {
         try {
+            if(itemId == null || image == null){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+            }
             // Save the file to the directory and get the generated filename
-            String filename = inventoryService.addImage(itemId, image);
-            return ResponseEntity.ok("Image uploaded successfully: " + filename);
+            String imageId = inventoryService.addImage(itemId, image);
+            if(imageId == null){
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+            }
+            Item item = inventoryService.findItemById(itemId);
+            return ResponseEntity.ok(item);
         } catch (IOException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error uploading image: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(null);
         }
     }
 
     // add Item
     @PutMapping("/item")
-    public ResponseEntity<String> updateItem(@RequestBody ItemDTO itemDTO) {
+    public ResponseEntity<Item> updateItem(@RequestBody ItemDTO itemDTO) {
         try {
             // Save the file to the directory and get the generated filename
             Item item = new Item(itemDTO);
-            String filename = inventoryService.updateItem(item);
-            return ResponseEntity.ok("Item updated successfully: " + filename);
+            Item updatedItem = inventoryService.updateItem(item);
+            return ResponseEntity.ok(updatedItem);
         } catch (RepositoryInventoryException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error updating item: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(null);
         }
     }
 
     @GetMapping("/item")
-    public ResponseEntity<List<Item>> findItemsByString(@RequestParam String match) {
+    public ResponseEntity<List<Item>> findItemsByString(@RequestParam String search) {
         try {
-            List<Item> items = inventoryService.findItemsByString(match);
+            List<Item> items = inventoryService.findItemsByString(search);
             return ResponseEntity.ok(items);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(null);
         }
     }    
@@ -93,7 +103,7 @@ public class InventoryController {
             Item item = inventoryService.findItemById(id);
             return ResponseEntity.ok(item);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(null);
         }
     }
@@ -119,7 +129,7 @@ public class InventoryController {
                     .body(new InputStreamResource(resource));
 
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(null);
         }
     }
@@ -128,11 +138,10 @@ public class InventoryController {
     @DeleteMapping("/image/{id}")
     public ResponseEntity<String> deleteImage(@PathVariable String id) {
         try {
-            inventoryService.deleteImageById(id);
-            return ResponseEntity.ok("Image deleted successfully");
+            return ResponseEntity.ok(inventoryService.deleteImageById(id));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error deleting image: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(null);
         }
     }
 
@@ -140,11 +149,10 @@ public class InventoryController {
     @DeleteMapping("/item/{id}")
     public ResponseEntity<String> deleteItem(@PathVariable String id) {
         try {
-            inventoryService.deleteItemById(id);
-            return ResponseEntity.ok("Item deleted successfully");
+            return ResponseEntity.ok(inventoryService.deleteItemById(id));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error deleting item: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(null);
         }
     }
 

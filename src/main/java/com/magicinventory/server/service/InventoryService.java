@@ -64,7 +64,7 @@ public class InventoryService {
         item.setImageId(imageId);
         inventoryRepository.save(item);
 
-        return filename;
+        return imageId;
     }
 
     public String addMetadata(Item metadata) {
@@ -72,19 +72,23 @@ public class InventoryService {
         return updatedMetadata.getId();
     }
 
-    public boolean deleteImageById(String id) {
+    public String deleteImageById(String id) {
+        int size = inventoryRepository.findByImageId(id).size();
+        if (size == 0) {
+            throw new RepositoryInventoryException("Image doesn't exist");
+        }
         inventoryRepository.deleteImageById(id);
         inventoryRepository.findByImageId(id).forEach(
                 item -> {
                     item.setImageId(null);
                     inventoryRepository.save(item);
                 });
-        return true;
+        return id;
     }
 
-    public boolean deleteImageByName(String filename) {
+    public String deleteImageByName(String filename) {
         inventoryRepository.deleteImageByName(filename);
-        return true;
+        return filename;
     }
 
     public InputStream findImageStreamById(String id) {
@@ -120,31 +124,32 @@ public class InventoryService {
         return inventoryRepository.getNameByImageId(id);
     }
 
-    public String addItem(Item item) {
+    public Item addItem(Item item) {
         Item createdItem = inventoryRepository.save(item);
-        return createdItem.getId();
+        return createdItem;
     }
 
-    public void deleteItemById(String id) {
+    public String deleteItemById(String id) {
 
         Optional<Item> item = inventoryRepository.findById(id);
         if (item.isPresent()) {
             inventoryRepository.deleteImageById(item.get().getImageId());
         }
         inventoryRepository.deleteById(id);
+        return item.get().getId();
     }
 
     public List<Item> findAllItems() {
         return inventoryRepository.findAll();
     }
 
-    public String updateItem(Item item) {
+    public Item updateItem(Item item) {
         Optional<Item> itemRelated = inventoryRepository.findById(item.getId());
         if (itemRelated.isEmpty()) {
             throw new RepositoryInventoryException("Item doesn't exist.");
         }
         Item updatedItem = inventoryRepository.save(item);
-        return updatedItem.getId();
+        return updatedItem;
     }
 
     public Item findItemById(String id) {

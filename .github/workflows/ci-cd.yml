@@ -40,7 +40,7 @@ jobs:
     - name: Build and analyze
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      run: mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -DskipTests -Dsonar.projectKey=victor-aranda-code_magic-inventory
+      run: mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -DskipTests -Dsonar.projectKey=victor-aranda-code_magic-inventory -Dsonar.organization=varanda -Dsonar.host.url=https://sonarcloud.io
     - name: Build with Maven
       run: mvn -B package -DskipTests --file pom.xml
     - name: Get version from pom.xml

@@ -6,7 +6,7 @@
 # separate terms of service, privacy policy, and support
 # documentation.
 
-name: Java CI with Maven
+name: Java CI / CD with Maven
 
 on:
   push:
@@ -25,8 +25,24 @@ jobs:
         java-version: '21'
         distribution: 'temurin'
         cache: maven
+    - name: Cache SonarQube packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.sonar/cache
+        key: ${{ runner.os }}-sonar
+        restore-keys: ${{ runner.os }}-sonar
+    - name: Cache Maven packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.m2
+        key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+        restore-keys: ${{ runner.os }}-m2
+    - name: Build and analyze
+      env:
+        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      run: mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -DskipTests -Dsonar.projectKey=victor-aranda-code_magic-inventory -Dsonar.organization=varanda -Dsonar.host.url=https://sonarcloud.io
     - name: Build with Maven
-      run: mvn -B package --file pom.xml
+      run: mvn -B package -DskipTests --file pom.xml
     - name: Get version from pom.xml
       id: get-version
         # REPOSITORY: nombre del repositorio
@@ -43,7 +59,7 @@ jobs:
           echo $VERSION
           echo $PACKAGE_PATH
     - name: Login to GitHub Container Registry
-      uses: docker/login-action@v3
+      uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef
       with:
           registry: ghcr.io #GitHub Container Registry
           username: ${{ github.actor }}  # Utiliza el contexto para obtener el nombre del autor

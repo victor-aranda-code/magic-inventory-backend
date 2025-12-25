@@ -1,43 +1,50 @@
 package com.magicinventory.server.model;
 
+import java.time.LocalDate;
+import java.util.HashMap;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.TextIndexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import com.magicinventory.server.dto.ItemDTO;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@Builder
+@AllArgsConstructor
+@Document
 public class Item {
+    @Id
     private String id;
+    @TextIndexed
     private String name;
+    @TextIndexed
+    private String category;
+    private LocalDate datetime;
+    @TextIndexed
+    private String location;
+    @TextIndexed
     private String description;
     private String imageId;
-    
-    public Item() {
-    }
-
-    public Item(String id, String name, String description, String imageId) {
-        this.id = id;
-        this.name = name;
-        this.description = description;
-        this.imageId = imageId;
-    }
-    public String getId() {
-        return id;
-    }
-    public void setId(String id) {
+    public Item(String id) {
         this.id = id;
     }
-    public String getName() {
-        return name;
+    public Item(ItemDTO itemDTO) {
+        this.id = itemDTO.getId();
+        this.name = itemDTO.getName();
+        this.category = itemDTO.getCategory();
+        this.datetime = itemDTO.getDatetime();
+        this.location = itemDTO.getLocation();
+        this.description = itemDTO.getDescription();
+        this.imageId = itemDTO.getImageId();
+        this.additionalData = itemDTO.getAdditionalData();
     }
-    public void setName(String name) {
-        this.name = name;
-    }
-    public String getDescription() {
-        return description;
-    }
-    public void setDescription(String description) {
-        this.description = description;
-    }
-    public String getImageId() {
-        return imageId;
-    }
-    public void setImageId(String imageId) {
-        this.imageId = imageId;
-    }
-
+    @Builder.Default
+    private HashMap<String, String> additionalData = new HashMap<>();
 }

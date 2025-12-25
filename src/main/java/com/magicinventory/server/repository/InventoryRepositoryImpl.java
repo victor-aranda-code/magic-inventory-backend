@@ -1,11 +1,13 @@
 package com.magicinventory.server.repository;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.data.mongodb.gridfs.GridFsResource;
 import org.springframework.stereotype.Repository;
+
+import com.magicinventory.server.exception.RepositoryInventoryException;
 import com.mongodb.BasicDBObject;
 import com.mongodb.DBObject;
 import com.mongodb.client.gridfs.model.GridFSFile;
@@ -21,12 +23,14 @@ import javax.imageio.ImageIO;
 @Repository
 public class InventoryRepositoryImpl implements InventoryRepositoryCustom {
 
-    @Autowired
-    private GridFsTemplate gridFsTemplate;
+    private final GridFsTemplate gridFsTemplate;
 
-    @Autowired
-    private org.springframework.data.mongodb.core.MongoTemplate mongoTemplate;
+    private final MongoTemplate mongoTemplate;
 
+    public InventoryRepositoryImpl(GridFsTemplate gridFsTemplate, MongoTemplate mongoTemplate) {
+        this.gridFsTemplate = gridFsTemplate;
+        this.mongoTemplate = mongoTemplate;
+    }
     @Override
     public String addImage(InputStream content, String filename, Map<String, Object> additionalData) {
         DBObject metaData = new BasicDBObject();
@@ -39,14 +43,13 @@ public class InventoryRepositoryImpl implements InventoryRepositoryCustom {
     public BufferedImage getImageByName(String name) {
         GridFSFile file = gridFsTemplate.findOne(new Query(Criteria.where("filename").is(name)));
         if (file == null) {
-            return null;
+            throw new RepositoryInventoryException("Image doesn't exist.");
         }
         try {
             GridFsResource resource = gridFsTemplate.getResource(file);
             return ImageIO.read(resource.getInputStream());
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
+        } catch (IOException e) {            
+            throw new RepositoryInventoryException("Error while processing image.");
         }
     }
 
@@ -64,21 +67,20 @@ public class InventoryRepositoryImpl implements InventoryRepositoryCustom {
     public InputStream getResourceById(String id) {
         GridFSFile file = gridFsTemplate.findOne(new Query(Criteria.where("_id").is(id)));
         if (file == null) {
-            return null;
+            throw new RepositoryInventoryException("Image doesn't exist.");
         }
         try {
             return gridFsTemplate.getResource(file).getInputStream();
         } catch (IllegalStateException | IOException e) {
-            e.printStackTrace();
+            throw new RepositoryInventoryException("Error while processing image.");
         }
-        return null;
     }
 
     @Override
     public String getNameByImageId(String id) {
         GridFSFile file = gridFsTemplate.findOne(new Query(Criteria.where("_id").is(id)));
         if (file == null) {
-            return null;
+            throw new RepositoryInventoryException("Image doesn't exist.");
         }
         return file.getFilename();
     }

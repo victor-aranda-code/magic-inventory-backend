@@ -17,6 +17,9 @@ public class ItemDTO {
     private String description;
     private String imageId;
     private HashMap<String, String> additionalData;
+
+    public ItemDTO() {
+    }
     
     public ItemDTO(String id, String name, String category, LocalDate datetime, String location, String description, String imageId, HashMap<String, String> additionalData) {
         this.id = id;

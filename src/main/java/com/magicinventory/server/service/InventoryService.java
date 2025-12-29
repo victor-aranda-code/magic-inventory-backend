@@ -73,12 +73,12 @@ public class InventoryService {
     }
 
     public String deleteImageById(String id) {
-        int size = inventoryRepository.findByImageId(id).size();
-        if (size == 0) {
+        List<Item> itemWithImageId = inventoryRepository.findByImageId(id);
+        if (itemWithImageId.size() == 0) {
             throw new RepositoryInventoryException("Image doesn't exist");
         }
         inventoryRepository.deleteImageById(id);
-        inventoryRepository.findByImageId(id).forEach(
+        itemWithImageId.forEach(
                 item -> {
                     item.setImageId(null);
                     inventoryRepository.save(item);

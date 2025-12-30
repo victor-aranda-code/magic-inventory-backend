@@ -18,6 +18,11 @@ jobs:
   build:
     name: Build and analyze
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:latest
+        ports:
+          - 27017:27017
     steps:
     - uses: actions/checkout@v4
     - name: Set up JDK 21
@@ -41,6 +46,6 @@ jobs:
     - name: Build and analyze
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      run: mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -DskipTests -Dsonar.projectKey=victor-aranda-code_magic-inventory -Dsonar.organization=varanda -Dsonar.host.url=https://sonarcloud.io
+      run: mvn clean verify sonar:sonar
     - name: Build with Maven
-      run: mvn -B package -DskipTests --file pom.xml
+      run: mvn clean package -DskipTests --file pom.xml

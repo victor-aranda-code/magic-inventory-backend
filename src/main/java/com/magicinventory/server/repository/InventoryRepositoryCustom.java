@@ -22,6 +22,6 @@ public interface InventoryRepositoryCustom {
 
     String getNameByImageId(String id);
 
-    List<com.magicinventory.server.model.Item> findItemsByStringMatch(String match);
+    List<com.magicinventory.server.model.Item> findItemsByStringMatch(String userId, String match);
 
 }

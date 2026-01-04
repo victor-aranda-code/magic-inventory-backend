@@ -15,11 +15,16 @@ import java.util.UUID;
 
 import jakarta.annotation.PostConstruct;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.magicinventory.server.exception.RepositoryInventoryException;
+import com.magicinventory.server.exception.UserException;
 import com.magicinventory.server.model.Item;
+import com.magicinventory.server.model.Role;
+import com.magicinventory.server.model.User;
 import com.magicinventory.server.repository.InventoryRepository;
 
 @Service
@@ -27,11 +32,10 @@ public class InventoryService {
     private final InventoryRepository inventoryRepository;
     private final Path rootLocation = Paths.get("uploads");
 
-    
     public InventoryService(InventoryRepository inventoryRepository) {
         this.inventoryRepository = inventoryRepository;
     }
-    
+
     @PostConstruct
     public void init() {
         try {
@@ -72,18 +76,28 @@ public class InventoryService {
         return updatedMetadata.getId();
     }
 
-    public String deleteImageById(String id) {
-        List<Item> itemWithImageId = inventoryRepository.findByImageId(id);
+    public String deleteImageById(String imageId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            throw new RepositoryInventoryException("User not authenticated");
+        }
+        Role role = ((User) authentication.getPrincipal()).getRole();
+        if ((!inventoryRepository.existsImageIdWithUserId(imageId, ((User) authentication.getPrincipal()).getId()) && role != Role.ADMIN)
+                && (!inventoryRepository.existsImageId(imageId) && role == Role.ADMIN)) {
+            throw new RepositoryInventoryException("Image doesn't exist");
+        }
+
+        List<Item> itemWithImageId = inventoryRepository.findByImageId(imageId);
         if (itemWithImageId.size() == 0) {
             throw new RepositoryInventoryException("Image doesn't exist");
         }
-        inventoryRepository.deleteImageById(id);
+        inventoryRepository.deleteImageById(imageId);
         itemWithImageId.forEach(
                 item -> {
                     item.setImageId(null);
                     inventoryRepository.save(item);
                 });
-        return id;
+        return imageId;
     }
 
     public String deleteImageByName(String filename) {
@@ -91,16 +105,34 @@ public class InventoryService {
         return filename;
     }
 
-    public InputStream findImageStreamById(String id) {
-        return inventoryRepository.getResourceById(id);
+    public InputStream findImageStreamById(String imageId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            throw new RepositoryInventoryException("User not authenticated");
+        }
+        if (!inventoryRepository.existsImageIdWithUserId(imageId, ((User) authentication.getPrincipal()).getId())
+                && ( ((User) authentication.getPrincipal()).getRole() == Role.ADMIN && !inventoryRepository.existsImageId(imageId))) {
+            throw new RepositoryInventoryException("Image doesn't exist");
+        }
+        return inventoryRepository.getResourceById(imageId);
     }
 
     public BufferedImage findImageByName(String filename) {
         return inventoryRepository.getImageByName(filename);
     }
 
-    public List<Item> findItemsByString(String stringMatch) {
-        return inventoryRepository.findItemsByStringMatch(stringMatch);
+    public List<Item> findItemsByString(String userId, String stringMatch) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            throw new RepositoryInventoryException("User not authenticated");
+        }
+        Role role = ((User) authentication.getPrincipal()).getRole();
+        if (role == Role.ADMIN) {
+            //Search in any user
+            return inventoryRepository.findItemsByStringMatch(".*", stringMatch);
+        } else {
+            return inventoryRepository.findItemsByStringMatch(userId, stringMatch);
+        }
     }
 
     private String getExtensionFromContentType(String contentType) {
@@ -130,7 +162,15 @@ public class InventoryService {
     }
 
     public String deleteItemById(String id) {
-
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            throw new RepositoryInventoryException("User not authenticated");
+        }
+        Role role = ((User) authentication.getPrincipal()).getRole();
+        if ((!inventoryRepository.existsItemIdWithUserId(id, ((User) authentication.getPrincipal()).getId()) && role != Role.ADMIN)
+                && (!inventoryRepository.existsItemId(id) && role == Role.ADMIN)) {
+            throw new RepositoryInventoryException("Item doesn't exist");
+        }
         Optional<Item> item = inventoryRepository.findById(id);
         if (item.isPresent()) {
             inventoryRepository.deleteImageById(item.get().getImageId());
@@ -139,8 +179,15 @@ public class InventoryService {
         return item.get().getId();
     }
 
-    public List<Item> findAllItems() {
-        return inventoryRepository.findAll();
+    public List<Item> findAllItems(User user) {
+        if (user.getRole() == Role.ADMIN) {
+            return inventoryRepository.findAll();
+        }
+        if (user.getRole() == Role.USER) {
+            return inventoryRepository.findAllByUserId(user.getId());
+        }
+        
+        throw new UserException("Invalid user role");
     }
 
     public Item updateItem(Item item) {
@@ -153,10 +200,28 @@ public class InventoryService {
     }
 
     public Item findItemById(String id) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            throw new RepositoryInventoryException("User not authenticated");
+        }
+        Role role = ((User) authentication.getPrincipal()).getRole();
+        if ((!inventoryRepository.existsItemIdWithUserId(id, ((User) authentication.getPrincipal()).getId()) && role != Role.ADMIN)
+                && (!inventoryRepository.existsItemId(id) && role == Role.ADMIN)) {
+            throw new RepositoryInventoryException("Item doesn't exist");
+        }
         Optional<Item> item = inventoryRepository.findById(id);
         if (item.isPresent()) {
             return item.get();
         }
         throw new RepositoryInventoryException("Item doesn't exist.");
+    }
+
+    public void isItemUserSameAsUser(String itemId, String id) {
+        Optional<Item> item = inventoryRepository.findById(itemId);
+        if (item.isPresent()) {
+            if (!item.get().getUserId().equals(id)) {
+                throw new UserException("Item doesn't belong to user.");
+            }
+        }
     }
 }

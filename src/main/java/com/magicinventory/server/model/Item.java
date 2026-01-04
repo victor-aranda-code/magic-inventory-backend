@@ -32,6 +32,7 @@ public class Item {
     @TextIndexed
     private String description;
     private String imageId;
+    private String userId;
     public Item(String id) {
         this.id = id;
     }
@@ -43,6 +44,7 @@ public class Item {
         this.location = itemDTO.getLocation();
         this.description = itemDTO.getDescription();
         this.imageId = itemDTO.getImageId();
+        this.userId = itemDTO.getUserId();
         this.additionalData = itemDTO.getAdditionalData();
     }
     @Builder.Default

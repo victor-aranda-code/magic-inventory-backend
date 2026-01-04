@@ -31,6 +31,7 @@ public class InventoryRepositoryImpl implements InventoryRepositoryCustom {
         this.gridFsTemplate = gridFsTemplate;
         this.mongoTemplate = mongoTemplate;
     }
+
     @Override
     public String addImage(InputStream content, String filename, Map<String, Object> additionalData) {
         DBObject metaData = new BasicDBObject();
@@ -42,13 +43,10 @@ public class InventoryRepositoryImpl implements InventoryRepositoryCustom {
     @Override
     public BufferedImage getImageByName(String name) {
         GridFSFile file = gridFsTemplate.findOne(new Query(Criteria.where("filename").is(name)));
-        if (file == null) {
-            throw new RepositoryInventoryException("Image doesn't exist.");
-        }
         try {
             GridFsResource resource = gridFsTemplate.getResource(file);
             return ImageIO.read(resource.getInputStream());
-        } catch (IOException e) {            
+        } catch (IOException e) {
             throw new RepositoryInventoryException("Error while processing image.");
         }
     }
@@ -66,10 +64,8 @@ public class InventoryRepositoryImpl implements InventoryRepositoryCustom {
     @Override
     public InputStream getResourceById(String id) {
         GridFSFile file = gridFsTemplate.findOne(new Query(Criteria.where("_id").is(id)));
-        if (file == null) {
-            throw new RepositoryInventoryException("Image doesn't exist.");
-        }
         try {
+
             return gridFsTemplate.getResource(file).getInputStream();
         } catch (IllegalStateException | IOException e) {
             throw new RepositoryInventoryException("Error while processing image.");
@@ -79,14 +75,11 @@ public class InventoryRepositoryImpl implements InventoryRepositoryCustom {
     @Override
     public String getNameByImageId(String id) {
         GridFSFile file = gridFsTemplate.findOne(new Query(Criteria.where("_id").is(id)));
-        if (file == null) {
-            throw new RepositoryInventoryException("Image doesn't exist.");
-        }
         return file.getFilename();
     }
 
     @Override
-    public List<com.magicinventory.server.model.Item> findItemsByStringMatch(String match) {
+    public List<com.magicinventory.server.model.Item> findItemsByStringMatch(String userId, String match) {
         String regex = ".*" + match + ".*";
 
         org.springframework.data.mongodb.core.aggregation.Aggregation aggregation = org.springframework.data.mongodb.core.aggregation.Aggregation
@@ -96,12 +89,16 @@ public class InventoryRepositoryImpl implements InventoryRepositoryCustom {
                                         new org.bson.Document("$objectToArray", "$additionalData"))
                                 .build(),
                         org.springframework.data.mongodb.core.aggregation.Aggregation.match(
-                                new Criteria().orOperator(
+                                new Criteria()
+                                .orOperator(
                                         Criteria.where("name").regex(regex, "i"),
                                         Criteria.where("description").regex(regex, "i"),
                                         Criteria.where("category").regex(regex, "i"),
                                         Criteria.where("location").regex(regex, "i"),
-                                        Criteria.where("additionalDataPairs.v").regex(regex, "i"))));
+                                        Criteria.where("userId").regex(userId, "i"),
+                                        Criteria.where("additionalDataPairs.v").regex(regex, "i"))
+                                .andOperator(
+                                        Criteria.where("userId").regex(userId, "i"))));
 
         return mongoTemplate.aggregate(aggregation, "item", com.magicinventory.server.model.Item.class)
                 .getMappedResults();

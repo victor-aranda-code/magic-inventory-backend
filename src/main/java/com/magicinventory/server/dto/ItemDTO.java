@@ -16,12 +16,13 @@ public class ItemDTO {
     private String location;
     private String description;
     private String imageId;
+    private String userId;
     private HashMap<String, String> additionalData;
 
     public ItemDTO() {
     }
     
-    public ItemDTO(String id, String name, String category, LocalDate datetime, String location, String description, String imageId, HashMap<String, String> additionalData) {
+    public ItemDTO(String id, String name, String category, LocalDate datetime, String location, String description, String imageId, String userId, HashMap<String, String> additionalData) {
         this.id = id;
         this.name = name;
         this.category = category;
@@ -29,6 +30,7 @@ public class ItemDTO {
         this.location = location;
         this.description = description;
         this.imageId = imageId;
+        this.userId = userId;
         this.additionalData = additionalData;
     }
 }

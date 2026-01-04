@@ -6,7 +6,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.magicinventory.server.dto.ItemDTO;
 import com.magicinventory.server.exception.RepositoryInventoryException;
+import com.magicinventory.server.exception.UserException;
 import com.magicinventory.server.model.Item;
+import com.magicinventory.server.model.User;
 import com.magicinventory.server.service.InventoryService;
 
 import org.springframework.http.MediaType;
@@ -16,6 +18,7 @@ import java.util.List;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,12 +40,14 @@ public class InventoryController {
     
     // add Item
     @PostMapping("/item")
-    public ResponseEntity<Item> addItem(@RequestBody ItemDTO itemDTO) {
+    public ResponseEntity<Item> addItem(@AuthenticationPrincipal User user, @RequestBody ItemDTO itemDTO) {
         try {
             // Save the file to the directory and get the generated filename
             if(itemDTO == null || itemDTO.getName() == null){
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
             }
+
+            itemDTO.setUserId(user.getId());
             Item item = new Item(itemDTO);
             Item createdItem = inventoryService.addItem(item);
             return ResponseEntity.ok(createdItem);
@@ -53,11 +58,17 @@ public class InventoryController {
     }
 
     @PostMapping("/image")
-    public ResponseEntity<Item> uploadImage(@RequestParam String itemId,
+    public ResponseEntity<Item> uploadImage(@AuthenticationPrincipal User user, @RequestParam String itemId,
             @RequestParam("image") MultipartFile image) {
         try {
             if(itemId == null || image == null){
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+            }
+            // Check if related item is of same user
+            try{
+                inventoryService.isItemUserSameAsUser(itemId, user.getId());
+            }catch(UserException e){
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
             }
             // Save the file to the directory and get the generated filename
             String imageId = inventoryService.addImage(itemId, image);
@@ -74,8 +85,17 @@ public class InventoryController {
 
     // add Item
     @PutMapping("/item")
-    public ResponseEntity<Item> updateItem(@RequestBody ItemDTO itemDTO) {
+    public ResponseEntity<Item> updateItem(@AuthenticationPrincipal User user, @RequestBody ItemDTO itemDTO) {
         try {
+            if(itemDTO == null || itemDTO.getId() == null){
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+            }
+            // Check if related item is of same user as the one updating
+            try{
+                inventoryService.isItemUserSameAsUser(itemDTO.getId(), user.getId());
+            }catch(UserException e){
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+            }
             // Save the file to the directory and get the generated filename
             Item item = new Item(itemDTO);
             Item updatedItem = inventoryService.updateItem(item);
@@ -87,9 +107,9 @@ public class InventoryController {
     }
 
     @GetMapping("/item")
-    public ResponseEntity<List<Item>> findItemsByString(@RequestParam String search) {
+    public ResponseEntity<List<Item>> findItemsByString(@AuthenticationPrincipal User user, @RequestParam String search) {
         try {
-            List<Item> items = inventoryService.findItemsByString(search);
+            List<Item> items = inventoryService.findItemsByString(user.getId(), search);
             return ResponseEntity.ok(items);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -158,9 +178,9 @@ public class InventoryController {
 
     // find all items
     @GetMapping("/item/all")
-    public ResponseEntity<List<Item>> findAllItems() {
+    public ResponseEntity<List<Item>> findAllItems(@AuthenticationPrincipal User user) {
         try {
-            List<Item> items = inventoryService.findAllItems();
+            List<Item> items = inventoryService.findAllItems(user);
             return ResponseEntity.ok(items);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

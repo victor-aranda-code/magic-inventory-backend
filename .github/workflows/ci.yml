@@ -46,6 +46,7 @@ jobs:
     - name: Build and analyze
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      run: mvn clean verify sonar:sonar
+        JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      run: mvn clean verify sonar:sonar -Dprofile=dev
     - name: Build with Maven
-      run: mvn clean package -DskipTests --file pom.xml
+      run: mvn clean package -DskipTests -Dprofile=dev --file pom.xml

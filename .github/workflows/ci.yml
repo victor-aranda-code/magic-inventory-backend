@@ -9,8 +9,6 @@
 name: Java CI with Maven and SonarQube
 
 on:
-  push:
-    branches: [ "develop" ]
   pull_request:
     branches: [ "develop" ]
 

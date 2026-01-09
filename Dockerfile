@@ -10,7 +10,7 @@ RUN mvn clean package -DskipTests
 # We use the JDK image again to have access to jlink
 FROM eclipse-temurin:21-jdk-alpine AS jre-build
 RUN $JAVA_HOME/bin/jlink \
-         --add-modules java.base,java.logging,java.naming,java.desktop,java.management,java.security.jgss,java.instrument,jdk.unsupported,java.sql,java.rmi,java.xml,jdk.crypto.ec \
+         --add-modules java.base,java.logging,java.naming,java.desktop,java.management,java.security.jgss,java.instrument,jdk.unsupported,java.sql,java.rmi,java.xml,jdk.crypto.ec,jdk.naming.dns \
          --strip-debug \
          --no-man-pages \
          --no-header-files \

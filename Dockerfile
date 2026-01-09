@@ -39,4 +39,4 @@ RUN chown -R spring:spring /app
 USER spring:spring
 
 EXPOSE 8080
-ENTRYPOINT ["java","-jar","app.jar"]
+ENTRYPOINT ["java","-Djava.security.egd=file:/dev/./urandom","-jar","app.jar"]

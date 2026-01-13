@@ -82,9 +82,8 @@ public class AuthService {
         if (userFound == null) {
             throw new UserException("User not found");
         }
-        if (!userFound.isEnabled()) {
-            throw new UserException("User is disabled");
-        }
+        //TODO: Review if delete
+
         
         return userFound;
     }
@@ -144,6 +143,18 @@ public class AuthService {
         for (Item item : items) {
             inventoryService.deleteItemById(item.getId());
         }
+        return userFound;
+    }
+
+    //get user By ID
+    public User getUserById(String id) {
+        User userFound = userRepository.findById(id)
+                .orElse(null);
+
+        if (userFound == null) {
+            throw new UserException("User not found");
+        }
+        
         return userFound;
     }
 }

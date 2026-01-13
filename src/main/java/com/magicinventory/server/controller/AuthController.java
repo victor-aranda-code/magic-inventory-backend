@@ -26,7 +26,7 @@ import com.magicinventory.server.service.AuthService;
 public class AuthController {
 
     private final AuthService authService;
-    
+
     private final JwtService jwtService;
 
     public AuthController(
@@ -36,7 +36,7 @@ public class AuthController {
         this.jwtService = jwtService;
     }
 
-    @PostMapping("/register")
+    @PostMapping("/auth/register")
     public ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest request) {
         if (request.getUsername() == null || request.getPassword() == null || request.getRole() == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
@@ -63,7 +63,7 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/login")
+    @PostMapping("/auth/login")
     public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
         if (request.getUsername() == null || request.getPassword() == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
@@ -86,7 +86,7 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/user/details")
+    @GetMapping("/users/me")
     public ResponseEntity<UserDTO> getUserDetails(@AuthenticationPrincipal User activeUser) {
         try {
             User foundUser = authService.getUserDetails(activeUser.getUsername());
@@ -103,11 +103,11 @@ public class AuthController {
         }
     }
 
-    @PutMapping("/user/details")
-    public ResponseEntity<UserDTO> updateUserDetails(@AuthenticationPrincipal User activeUser, @RequestBody UserDTO newUserProperties) {
+    @PutMapping("/users/me")
+    public ResponseEntity<UserDTO> updateUserDetails(@AuthenticationPrincipal User activeUser,
+            @RequestBody UserDTO newUserProperties) {
         try {
             User updatedUser = authService.updateUser(activeUser.getUsername(), newUserProperties);
-
 
             UserDTO userDTO = UserDTO.builder()
                     .username(updatedUser.getUsername())
@@ -121,27 +121,7 @@ public class AuthController {
         }
     }
 
-    @GetMapping("/admin/user/details")
-    public ResponseEntity<UserDTO> getUserDetailsByAdmin(@AuthenticationPrincipal User activeUser) {
-        try {
-            if (activeUser.getRole() != Role.ADMIN) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-            }
-            User foundUser = authService.getUserDetails(activeUser.getUsername());
-
-            UserDTO userDTO = UserDTO.builder()
-                    .username(foundUser.getUsername())
-                    .password(foundUser.getPassword())
-                    .role(foundUser.getRole())
-                    .enabled(foundUser.isEnabled())
-                    .build();
-            return ResponseEntity.ok(userDTO);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
-        }
-    }
-
-    @GetMapping("/admin/users")
+    @GetMapping("/users")
     public ResponseEntity<List<UserDTO>> getAllUsers(@AuthenticationPrincipal User activeUser) {
         try {
             if (activeUser.getRole() != Role.ADMIN) {
@@ -163,18 +143,20 @@ public class AuthController {
 
     /**
      * Update user details by admin. Can be its own details or another user details.
-     * @param activeUser current admin logged in
+     * 
+     * @param activeUser        current admin logged in
      * @param newUserProperties user details to update
      * @return updated user details
      */
-    @PutMapping("/admin/user/details")
-    public ResponseEntity<UserDTO> updateUserDetailsByAdmin(@AuthenticationPrincipal User activeUser, @RequestBody UserDTO newUserProperties) {
+    @PutMapping("/users/{username}")
+    public ResponseEntity<UserDTO> updateUserDetailsByAdmin(@AuthenticationPrincipal User activeUser,
+            @PathVariable String username, @RequestBody UserDTO newUserProperties) {
         try {
             if (activeUser.getRole() != Role.ADMIN) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
             }
-            User updatedUser = authService.updateUser(newUserProperties.getUsername(), newUserProperties);
 
+            User updatedUser = authService.updateUser(username, newUserProperties);
 
             UserDTO userDTO = UserDTO.builder()
                     .username(updatedUser.getUsername())
@@ -187,14 +169,15 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
         }
     }
-    //delete user by id
-    @DeleteMapping("/admin/user/{id}")
+
+    // delete user by id
+    @DeleteMapping("/users/{id}")
     public ResponseEntity<UserDTO> deleteUser(@AuthenticationPrincipal User activeUser, @PathVariable Long id) {
         try {
             if (activeUser.getRole() != Role.ADMIN) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
             }
-            User deletedUser = authService.deleteUser(id+"");
+            User deletedUser = authService.deleteUser(id + "");
 
             UserDTO userDTO = UserDTO.builder()
                     .username(deletedUser.getUsername())
@@ -206,6 +189,5 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
         }
     }
-
 
 }

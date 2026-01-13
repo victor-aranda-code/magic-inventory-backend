@@ -75,7 +75,7 @@ public class InventoryControllerTest {
         public void testAddItem_ValidItem() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
                 if (itemDTO != null) {
-                        mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                        mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                         .contentType(MediaType.APPLICATION_JSON)
                                         .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                         .content(objectMapper.writeValueAsString(itemDTO)))
@@ -100,7 +100,7 @@ public class InventoryControllerTest {
                 ItemDTO itemDTO = createValidItemDTO();
                 itemDTO.setName(null);
                 if (itemDTO != null) {
-                        mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                        mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                         .contentType(MediaType.APPLICATION_JSON)
                                         .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                         .content(objectMapper.writeValueAsString(itemDTO)))
@@ -111,7 +111,7 @@ public class InventoryControllerTest {
         @Test
         public void testAddImage_ValidImage() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
-                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .content(objectMapper.writeValueAsString(itemDTO)))
@@ -122,7 +122,7 @@ public class InventoryControllerTest {
                 String itemId = createdItem.getId();
 
                 MockMultipartFile image = (MockMultipartFile) createValidImage();
-                mockMvc.perform(MockMvcRequestBuilders.multipart("/inventory/image")
+                mockMvc.perform(MockMvcRequestBuilders.multipart("/inventory/images")
                                 .file(image)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .param("itemId", itemId))
@@ -134,7 +134,7 @@ public class InventoryControllerTest {
         @Test
         public void testAddImage_InvalidItem() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
-                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
@@ -146,7 +146,7 @@ public class InventoryControllerTest {
 
                 MockMultipartFile image = (MockMultipartFile) createValidImage();
 
-                mockMvc.perform(MockMvcRequestBuilders.multipart("/inventory/image")
+                mockMvc.perform(MockMvcRequestBuilders.multipart("/inventory/images")
                                 .file(image)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .param("itemId", itemId + "1")) // different id
@@ -156,7 +156,7 @@ public class InventoryControllerTest {
         @Test
         public void testUpdateItem_ValidItem() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
-                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
@@ -177,7 +177,7 @@ public class InventoryControllerTest {
                 additionalData.put("UpdatedKey", "Updated Value");
                 new_itemDTO.setAdditionalData(additionalData);
 
-                mockMvc.perform(MockMvcRequestBuilders.put("/inventory/item")
+                mockMvc.perform(MockMvcRequestBuilders.put("/inventory/items/" + itemId)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(new_itemDTO)))
@@ -200,7 +200,7 @@ public class InventoryControllerTest {
         @Test
         public void testUpdateItem_InvalidItem() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
-                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
@@ -221,7 +221,7 @@ public class InventoryControllerTest {
                 additionalData.put("UpdatedKey", "Updated Value");
                 new_itemDTO.setAdditionalData(additionalData);
 
-                mockMvc.perform(MockMvcRequestBuilders.put("/inventory/item")
+                mockMvc.perform(MockMvcRequestBuilders.put("/inventory/items/" + new_itemDTO.getId())
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(new_itemDTO)))
@@ -239,13 +239,13 @@ public class InventoryControllerTest {
                 ItemDTO itemDTO = createValidItemDTO();
                 itemDTO.setName(searchValue); // Ensure it's searchable
                 itemDTO.getAdditionalData().put("Search Key", searchValue);
-                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
                                 .andReturn().getResponse().getContentAsString();
                 // Another item of another user
-                mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(adminUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
@@ -253,7 +253,7 @@ public class InventoryControllerTest {
 
                 Item createdItem = objectMapper.readValue(result, Item.class);
 
-                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/item?search=" + searchValue)
+                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/items?search=" + searchValue)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(createdItem.getId()))
@@ -272,13 +272,13 @@ public class InventoryControllerTest {
                 ItemDTO itemDTO = createValidItemDTO();
                 itemDTO.setName(searchValue); // Ensure it's searchable
                 itemDTO.getAdditionalData().put("Search Key", searchValue);
-                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
                                 .andReturn().getResponse().getContentAsString();
                 // Another item of another user
-                mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(adminUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
@@ -286,7 +286,7 @@ public class InventoryControllerTest {
 
                 Item createdItem = objectMapper.readValue(result, Item.class);
 
-                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/item?search=" + searchValue)
+                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/items?search=" + searchValue)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(adminUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(createdItem.getId()))
@@ -297,14 +297,14 @@ public class InventoryControllerTest {
         @Test
         public void testFindItemsById_valid() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
-                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
                                 .andReturn().getResponse().getContentAsString();
 
                 Item createdItem = objectMapper.readValue(result, Item.class);
-                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/item/" + createdItem.getId())
+                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/items/" + createdItem.getId())
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(createdItem.getId()));
@@ -313,14 +313,14 @@ public class InventoryControllerTest {
         @Test
         public void testFindItemsByIdByAdmin_valid() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
-                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                String result = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
                                 .andReturn().getResponse().getContentAsString();
 
                 Item createdItem = objectMapper.readValue(result, Item.class);
-                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/item/" + createdItem.getId())
+                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/items/" + createdItem.getId())
                                 .header("Authorization", "Bearer " + jwtService.generateToken(adminUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andExpect(MockMvcResultMatchers.jsonPath("$.id").value(createdItem.getId()));
@@ -329,14 +329,14 @@ public class InventoryControllerTest {
         @Test
         public void testFindItemsById_invalid() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
-                mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
                                 .andReturn().getResponse().getContentAsString();
 
                 String itemId = "000111";
-                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/item/" + itemId)
+                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/items/" + itemId)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser)))
                                 .andExpect(MockMvcResultMatchers.status().isBadRequest());
         }
@@ -344,14 +344,14 @@ public class InventoryControllerTest {
         @Test
         public void testFindItemsByIdByUser_invalid() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
-                mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(adminUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
                                 .andReturn().getResponse().getContentAsString();
 
                 String itemId = "000111";
-                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/item/" + itemId)
+                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/items/" + itemId)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser)))
                                 .andExpect(MockMvcResultMatchers.status().isBadRequest());
         }
@@ -359,7 +359,7 @@ public class InventoryControllerTest {
         @Test
         public void testFindImageById_valid() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
-                String returnItem = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                String returnItem = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
@@ -369,7 +369,7 @@ public class InventoryControllerTest {
                 String itemId = createdItem.getId();
                 MockMultipartFile image = (MockMultipartFile) createValidImage();
 
-                String result = mockMvc.perform(MockMvcRequestBuilders.multipart("/inventory/image")
+                String result = mockMvc.perform(MockMvcRequestBuilders.multipart("/inventory/images")
                                 .file(image)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .param("itemId", itemId))
@@ -378,7 +378,7 @@ public class InventoryControllerTest {
 
                 Item updatedItem = objectMapper.readValue(result, Item.class);
 
-                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/image/" + updatedItem.getImageId())
+                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/images/" + updatedItem.getImageId())
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
         }
@@ -386,7 +386,7 @@ public class InventoryControllerTest {
         @Test
         public void testFindImageByIdByAdmin_valid() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
-                String returnItem = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                String returnItem = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
@@ -396,7 +396,7 @@ public class InventoryControllerTest {
                 String itemId = createdItem.getId();
                 MockMultipartFile image = (MockMultipartFile) createValidImage();
 
-                String result = mockMvc.perform(MockMvcRequestBuilders.multipart("/inventory/image")
+                String result = mockMvc.perform(MockMvcRequestBuilders.multipart("/inventory/images")
                                 .file(image)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .param("itemId", itemId))
@@ -405,7 +405,7 @@ public class InventoryControllerTest {
 
                 Item updatedItem = objectMapper.readValue(result, Item.class);
                 // execute as admin
-                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/image/" + updatedItem.getImageId())
+                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/images/" + updatedItem.getImageId())
                                 .header("Authorization", "Bearer " + jwtService.generateToken(adminUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
         }
@@ -413,7 +413,7 @@ public class InventoryControllerTest {
         @Test
         public void testFindImageById_invalid() throws Exception {
                 String itemId = "000111";
-                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/image/" + itemId)
+                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/images/" + itemId)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser)))
                                 .andExpect(MockMvcResultMatchers.status().isBadRequest());
         }
@@ -421,7 +421,7 @@ public class InventoryControllerTest {
         @Test
         public void testDeleteItem_valid() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
-                String returnItem = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                String returnItem = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
@@ -430,7 +430,7 @@ public class InventoryControllerTest {
                 Item createdItem = objectMapper.readValue(returnItem, Item.class);
                 String itemId = createdItem.getId();
 
-                mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/item/" + itemId)
+                mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/items/" + itemId)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andExpect(MockMvcResultMatchers.content().string(itemId));
@@ -439,7 +439,7 @@ public class InventoryControllerTest {
         @Test
         public void testDeleteItemByAdmin_valid() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
-                String returnItem = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                String returnItem = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
@@ -448,7 +448,7 @@ public class InventoryControllerTest {
                 Item createdItem = objectMapper.readValue(returnItem, Item.class);
                 String itemId = createdItem.getId();
 
-                mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/item/" + itemId)
+                mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/items/" + itemId)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(adminUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andExpect(MockMvcResultMatchers.content().string(itemId));
@@ -456,7 +456,7 @@ public class InventoryControllerTest {
 
         @Test
         public void testDeleteItem_invalid() throws Exception {
-                mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/item/" + "000111")
+                mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/items/" + "000111")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser)))
                                 .andExpect(MockMvcResultMatchers.status().isBadRequest());
         }
@@ -464,7 +464,7 @@ public class InventoryControllerTest {
         @Test
         public void testDeleteImage_valid() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
-                String returnItem = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                String returnItem = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
@@ -475,7 +475,7 @@ public class InventoryControllerTest {
 
                 MockMultipartFile image = (MockMultipartFile) createValidImage();
 
-                String result = mockMvc.perform(MockMvcRequestBuilders.multipart("/inventory/image")
+                String result = mockMvc.perform(MockMvcRequestBuilders.multipart("/inventory/images")
                                 .file(image)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .param("itemId", itemId))
@@ -484,7 +484,7 @@ public class InventoryControllerTest {
 
                 Item updatedItem = objectMapper.readValue(result, Item.class);
 
-                mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/image/" + updatedItem.getImageId())
+                mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/images/" + updatedItem.getImageId())
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andExpect(MockMvcResultMatchers.content().string(updatedItem.getImageId()));
@@ -493,7 +493,7 @@ public class InventoryControllerTest {
         @Test
         public void testDeleteImageByAdmin_valid() throws Exception {
                 ItemDTO itemDTO = createValidItemDTO();
-                String returnItem = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                String returnItem = mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(itemDTO)))
@@ -504,7 +504,7 @@ public class InventoryControllerTest {
 
                 MockMultipartFile image = (MockMultipartFile) createValidImage();
 
-                String result = mockMvc.perform(MockMvcRequestBuilders.multipart("/inventory/image")
+                String result = mockMvc.perform(MockMvcRequestBuilders.multipart("/inventory/images")
                                 .file(image)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser))
                                 .param("itemId", itemId))
@@ -513,7 +513,7 @@ public class InventoryControllerTest {
 
                 Item updatedItem = objectMapper.readValue(result, Item.class);
 
-                mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/image/" + updatedItem.getImageId())
+                mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/images/" + updatedItem.getImageId())
                                 .header("Authorization", "Bearer " + jwtService.generateToken(adminUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andExpect(MockMvcResultMatchers.content().string(updatedItem.getImageId()));
@@ -521,7 +521,7 @@ public class InventoryControllerTest {
 
         @Test
         public void testDeleteImage_invalid() throws Exception {
-                mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/image/" + "34234")
+                mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/images/" + "34234")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser)))
                                 .andExpect(MockMvcResultMatchers.status().isBadRequest());
         }
@@ -534,14 +534,14 @@ public class InventoryControllerTest {
                 for (int i = 0; i < numElem; i++) {
                         itemDTO.setName("Item " + i);
                         User user = i < numElemByUser ? testUser : adminUser;
-                        mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                        mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                         .header("Authorization", "Bearer " + jwtService.generateToken(user))
                                         .contentType(MediaType.APPLICATION_JSON)
                                         .content(objectMapper.writeValueAsString(itemDTO)))
                                         .andReturn().getResponse().getContentAsString();
                 }
 
-                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/item/all")
+                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andExpect(MockMvcResultMatchers.jsonPath("$.length()").value(numElemByUser));
@@ -555,14 +555,14 @@ public class InventoryControllerTest {
                 for (int i = 0; i < numElem; i++) {
                         itemDTO.setName("Item " + i);
                         User user = i < numElemByUser ? testUser : adminUser;
-                        mockMvc.perform(MockMvcRequestBuilders.post("/inventory/item")
+                        mockMvc.perform(MockMvcRequestBuilders.post("/inventory/items")
                                         .header("Authorization", "Bearer " + jwtService.generateToken(user))
                                         .contentType(MediaType.APPLICATION_JSON)
                                         .content(objectMapper.writeValueAsString(itemDTO)))
                                         .andReturn().getResponse().getContentAsString();
                 }
 
-                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/item/all")
+                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/items")
                                 .header("Authorization", "Bearer " + jwtService.generateToken(adminUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andExpect(MockMvcResultMatchers.jsonPath("$.length()").value(numElem));

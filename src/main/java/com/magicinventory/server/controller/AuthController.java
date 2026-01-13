@@ -1,9 +1,13 @@
 package com.magicinventory.server.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -137,6 +141,26 @@ public class AuthController {
         }
     }
 
+    @GetMapping("/admin/users")
+    public ResponseEntity<List<UserDTO>> getAllUsers(@AuthenticationPrincipal User activeUser) {
+        try {
+            if (activeUser.getRole() != Role.ADMIN) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+            }
+            List<User> users = authService.getAllUsers();
+
+            List<UserDTO> userDTOs = users.stream().map(user -> UserDTO.builder()
+                    .username(user.getUsername())
+                    .password(user.getPassword())
+                    .role(user.getRole())
+                    .enabled(user.isEnabled())
+                    .build()).toList();
+            return ResponseEntity.ok(userDTOs);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+        }
+    }
+
     /**
      * Update user details by admin. Can be its own details or another user details.
      * @param activeUser current admin logged in
@@ -163,4 +187,25 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
         }
     }
+    //delete user by id
+    @DeleteMapping("/admin/user/{id}")
+    public ResponseEntity<UserDTO> deleteUser(@AuthenticationPrincipal User activeUser, @PathVariable Long id) {
+        try {
+            if (activeUser.getRole() != Role.ADMIN) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+            }
+            User deletedUser = authService.deleteUser(id+"");
+
+            UserDTO userDTO = UserDTO.builder()
+                    .username(deletedUser.getUsername())
+                    .role(deletedUser.getRole())
+                    .enabled(deletedUser.isEnabled())
+                    .build();
+            return ResponseEntity.ok(userDTO);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+        }
+    }
+
+
 }

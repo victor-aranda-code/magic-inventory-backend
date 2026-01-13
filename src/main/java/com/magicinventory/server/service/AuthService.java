@@ -1,4 +1,6 @@
 package com.magicinventory.server.service;
+import java.util.List;
+
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -12,8 +14,10 @@ import com.magicinventory.server.dto.RegisterRequest;
 import com.magicinventory.server.dto.UserDTO;
 import com.magicinventory.server.exception.RepositoryInventoryException;
 import com.magicinventory.server.exception.UserException;
+import com.magicinventory.server.model.Item;
 import com.magicinventory.server.model.Role;
 import com.magicinventory.server.model.User;
+import com.magicinventory.server.repository.InventoryRepository;
 import com.magicinventory.server.repository.UserRepository;
 
 @Service
@@ -21,10 +25,14 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
+    private final InventoryRepository inventoryRepository;
+    private final InventoryService inventoryService;
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, InventoryRepository inventoryRepository, InventoryService inventoryService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
+        this.inventoryRepository = inventoryRepository;
+        this.inventoryService = inventoryService;
     }
 
     public User register(RegisterRequest user) {
@@ -81,6 +89,10 @@ public class AuthService {
         return userFound;
     }
 
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
     public User updateUser(String username, UserDTO newUserProperties) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null) {
@@ -119,5 +131,19 @@ public class AuthService {
         }
                
         return userRepository.save(userFound);
+    }
+    
+    public User deleteUser(String id) {
+        User userFound = userRepository.findById(id)
+                .orElse(null);
+        if (userFound == null) {
+            throw new UserException("User not found");
+        }
+        userRepository.delete(userFound);
+        List<Item> items = inventoryRepository.findAllByUserId(id);
+        for (Item item : items) {
+            inventoryService.deleteItemById(item.getId());
+        }
+        return userFound;
     }
 }

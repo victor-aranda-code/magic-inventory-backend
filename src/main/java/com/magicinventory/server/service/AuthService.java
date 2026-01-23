@@ -1,4 +1,5 @@
 package com.magicinventory.server.service;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.security.authentication.AuthenticationManager;
@@ -81,11 +82,7 @@ public class AuthService {
 
         if (userFound == null) {
             throw new UserException("User not found");
-        }
-        if (!userFound.isEnabled()) {
-            throw new UserException("User is disabled");
-        }
-        
+        }        
         return userFound;
     }
 
@@ -93,14 +90,14 @@ public class AuthService {
         return userRepository.findAll();
     }
 
-    public User updateUser(String username, UserDTO newUserProperties) {
+    public User updateUser(String id, UserDTO newUserProperties) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null) {
             throw new RepositoryInventoryException("User not authenticated");
         }
         Role role = ((User) authentication.getPrincipal()).getRole();
         
-        User userFound = userRepository.findByUsername(username)
+        User userFound = userRepository.findById(id)
                 .orElse(null);
 
         if (userFound == null) {
@@ -145,5 +142,21 @@ public class AuthService {
             inventoryService.deleteItemById(item.getId());
         }
         return userFound;
+    }
+
+    //get user By ID
+    public User getUserById(String id) {
+        User userFound = userRepository.findById(id)
+                .orElse(null);
+
+        if (userFound == null) {
+            throw new UserException("User not found");
+        }
+        
+        return userFound;
+    }
+
+    public List<User> getUsersByUsername(String username) {
+        return userRepository.findByUsernameContaining(username).orElse(new ArrayList<User>());
     }
 }

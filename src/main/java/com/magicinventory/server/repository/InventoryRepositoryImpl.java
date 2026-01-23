@@ -95,7 +95,6 @@ public class InventoryRepositoryImpl implements InventoryRepositoryCustom {
                                         Criteria.where("description").regex(regex, "i"),
                                         Criteria.where("category").regex(regex, "i"),
                                         Criteria.where("location").regex(regex, "i"),
-                                        Criteria.where("userId").regex(userId, "i"),
                                         Criteria.where("additionalDataPairs.v").regex(regex, "i"))
                                 .andOperator(
                                         Criteria.where("userId").regex(userId, "i"))));

@@ -12,9 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-
 import jakarta.annotation.PostConstruct;
-
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -46,6 +44,19 @@ public class InventoryService {
     }
 
     public String addImage(String itemId, MultipartFile image) throws IOException {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            throw new RepositoryInventoryException("User not authenticated");
+        }
+        Role role = ((User) authentication.getPrincipal()).getRole();
+        if(role == Role.USER) {
+            try {
+                // Check if related item is of same user as the one updating            
+                isItemUserSameAsUser(itemId, ((User) authentication.getPrincipal()).getId());
+            } catch (UserException e) {
+                throw new RepositoryInventoryException("Item doesn't belong to user.");
+            }
+        }
         if (image.isEmpty()) {
             throw new IOException("Failed to store empty file.");
         }
@@ -191,6 +202,19 @@ public class InventoryService {
     }
 
     public Item updateItem(Item item) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            throw new RepositoryInventoryException("User not authenticated");
+        }
+        Role role = ((User) authentication.getPrincipal()).getRole();
+        if(role == Role.USER) {
+            try {
+                // Check if related item is of same user as the one updating            
+                isItemUserSameAsUser(item.getId(), ((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getId());
+            } catch (UserException e) {
+                throw new RepositoryInventoryException("Item doesn't belong to user.");
+            }
+        }
         Optional<Item> itemRelated = inventoryRepository.findById(item.getId());
         if (itemRelated.isEmpty()) {
             throw new RepositoryInventoryException("Item doesn't exist.");

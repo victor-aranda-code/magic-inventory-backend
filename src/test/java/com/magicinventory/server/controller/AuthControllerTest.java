@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.magicinventory.server.dto.LoginRequest;
 import com.magicinventory.server.dto.RegisterRequest;
@@ -20,6 +21,8 @@ import com.magicinventory.server.model.User;
 import com.magicinventory.server.repository.UserRepository;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+
+import java.util.List;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -173,25 +176,33 @@ public class AuthControllerTest {
                                 .password("oldpassword")
                                 .role(Role.USER)
                                 .enabled(true)
-                                .build();
-
-                UserDTO updateRequest = UserDTO.builder()
-                                .username("newusername")
-                                .password("newpassword")
-                                .enabled(false)
-                                .build();
+                                .build();               
 
                 mockMvc.perform(MockMvcRequestBuilders.post("/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(activeUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
 
+                String response = mockMvc.perform(MockMvcRequestBuilders.get("/users/me")
+                                .with(user(activeUser)))
+                                .andExpect(MockMvcResultMatchers.status().isOk())
+                                .andReturn().getResponse().getContentAsString();
+
+                UserDTO userDTO = objectMapper.readValue(response, UserDTO.class);
+                UserDTO updateRequest = UserDTO.builder()
+                                .id(userDTO.getId())
+                                .username("testuser")
+                                .password("newpassword")
+                                .enabled(false)
+                                .build();
+                activeUser.setId(userDTO.getId());
+
                 mockMvc.perform(MockMvcRequestBuilders.put("/users/me")
                                 .with(user(activeUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(updateRequest)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
-                                .andExpect(MockMvcResultMatchers.jsonPath("$.username").value("newusername"))
+                                .andExpect(MockMvcResultMatchers.jsonPath("$.username").value("testuser"))
                                 .andExpect(MockMvcResultMatchers.jsonPath("$.enabled").value(true));
         }
 
@@ -222,7 +233,16 @@ public class AuthControllerTest {
                                 .content(objectMapper.writeValueAsString(targetUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
 
-                mockMvc.perform(MockMvcRequestBuilders.put("/users/" + updateRequest.getUsername())
+                String response = mockMvc.perform(MockMvcRequestBuilders.get("/users?username=targetuser")
+                                .with(user(adminUser)))
+                                .andExpect(MockMvcResultMatchers.status().isOk())
+                                .andReturn().getResponse().getContentAsString();
+
+                List<UserDTO> userDTOs = objectMapper.readValue(response, new TypeReference<List<UserDTO>>() {});
+                UserDTO userDTO = userDTOs.get(0);
+                updateRequest.setId(userDTO.getId());
+
+                mockMvc.perform(MockMvcRequestBuilders.put("/users/" + updateRequest.getId())
                                 .with(user(adminUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(updateRequest)))
@@ -258,7 +278,16 @@ public class AuthControllerTest {
                                 .content(objectMapper.writeValueAsString(targetUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
 
-                mockMvc.perform(MockMvcRequestBuilders.put("/users/" + updateRequest.getUsername())
+                String response = mockMvc.perform(MockMvcRequestBuilders.get("/users?username=targetuser")
+                                .with(user(adminUser)))
+                                .andExpect(MockMvcResultMatchers.status().isOk())
+                                .andReturn().getResponse().getContentAsString();
+
+                List<UserDTO> userDTOs = objectMapper.readValue(response, new TypeReference<List<UserDTO>>() {});
+                UserDTO userDTO = userDTOs.get(0);
+                updateRequest.setId(userDTO.getId());
+
+                mockMvc.perform(MockMvcRequestBuilders.put("/users/" + updateRequest.getId())
                                 .with(user(adminUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(updateRequest)))
@@ -338,7 +367,16 @@ public class AuthControllerTest {
                                 .content(objectMapper.writeValueAsString(targetUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
 
-                mockMvc.perform(MockMvcRequestBuilders.put("/users/" + updateRequest.getUsername())
+                String response = mockMvc.perform(MockMvcRequestBuilders.get("/users?username=targetuser")
+                                .with(user(adminUser)))
+                                .andExpect(MockMvcResultMatchers.status().isOk())
+                                .andReturn().getResponse().getContentAsString();
+
+                List<UserDTO> userDTOs = objectMapper.readValue(response, new TypeReference<List<UserDTO>>() {});
+                UserDTO userDTO = userDTOs.get(0);
+                updateRequest.setId(userDTO.getId());
+
+                mockMvc.perform(MockMvcRequestBuilders.put("/users/" + updateRequest.getId())
                                 .with(user(adminUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(updateRequest)))

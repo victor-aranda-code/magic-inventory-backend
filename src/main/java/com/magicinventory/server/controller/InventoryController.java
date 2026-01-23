@@ -6,7 +6,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.magicinventory.server.dto.ItemDTO;
 import com.magicinventory.server.exception.RepositoryInventoryException;
-import com.magicinventory.server.exception.UserException;
 import com.magicinventory.server.model.Item;
 import com.magicinventory.server.model.User;
 import com.magicinventory.server.service.InventoryService;
@@ -62,13 +61,7 @@ public class InventoryController {
         try {
             if (itemId == null || image == null) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
-            }
-            // Check if related item is of same user
-            try {
-                inventoryService.isItemUserSameAsUser(itemId, user.getId());
-            } catch (UserException e) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-            }
+            }            
             // Save the file to the directory and get the generated filename
             String imageId = inventoryService.addImage(itemId, image);
             if (imageId == null) {
@@ -91,12 +84,6 @@ public class InventoryController {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
             }
             itemDTO.setId(id);
-            // Check if related item is of same user as the one updating
-            try {
-                inventoryService.isItemUserSameAsUser(id, user.getId());
-            } catch (UserException e) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-            }
             // Save the file to the directory and get the generated filename
             Item item = new Item(itemDTO);
             Item updatedItem = inventoryService.updateItem(item);
@@ -165,7 +152,8 @@ public class InventoryController {
     @DeleteMapping("/images/{id}")
     public ResponseEntity<String> deleteImage(@PathVariable String id) {
         try {
-            return ResponseEntity.ok(inventoryService.deleteImageById(id));
+            inventoryService.deleteImageById(id);
+            return ResponseEntity.ok().build();
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(null);
@@ -176,7 +164,8 @@ public class InventoryController {
     @DeleteMapping("/items/{id}")
     public ResponseEntity<String> deleteItem(@PathVariable String id) {
         try {
-            return ResponseEntity.ok(inventoryService.deleteItemById(id));
+            inventoryService.deleteItemById(id);
+            return ResponseEntity.ok().build();
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(null);

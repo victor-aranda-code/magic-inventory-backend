@@ -432,8 +432,7 @@ public class InventoryControllerTest {
 
                 mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/items/" + itemId)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser)))
-                                .andExpect(MockMvcResultMatchers.status().isOk())
-                                .andExpect(MockMvcResultMatchers.content().string(itemId));
+                                .andExpect(MockMvcResultMatchers.status().isOk());
         }
 
         @Test
@@ -450,8 +449,7 @@ public class InventoryControllerTest {
 
                 mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/items/" + itemId)
                                 .header("Authorization", "Bearer " + jwtService.generateToken(adminUser)))
-                                .andExpect(MockMvcResultMatchers.status().isOk())
-                                .andExpect(MockMvcResultMatchers.content().string(itemId));
+                                .andExpect(MockMvcResultMatchers.status().isOk());
         }
 
         @Test
@@ -486,8 +484,7 @@ public class InventoryControllerTest {
 
                 mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/images/" + updatedItem.getImageId())
                                 .header("Authorization", "Bearer " + jwtService.generateToken(testUser)))
-                                .andExpect(MockMvcResultMatchers.status().isOk())
-                                .andExpect(MockMvcResultMatchers.content().string(updatedItem.getImageId()));
+                                .andExpect(MockMvcResultMatchers.status().isOk());
         }
 
         @Test
@@ -515,8 +512,7 @@ public class InventoryControllerTest {
 
                 mockMvc.perform(MockMvcRequestBuilders.delete("/inventory/images/" + updatedItem.getImageId())
                                 .header("Authorization", "Bearer " + jwtService.generateToken(adminUser)))
-                                .andExpect(MockMvcResultMatchers.status().isOk())
-                                .andExpect(MockMvcResultMatchers.content().string(updatedItem.getImageId()));
+                                .andExpect(MockMvcResultMatchers.status().isOk());
         }
 
         @Test

@@ -1,5 +1,6 @@
 package com.magicinventory.server.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.magicinventory.server.dto.AuthResponse;
@@ -92,6 +94,7 @@ public class AuthController {
             User foundUser = authService.getUserDetails(activeUser.getUsername());
 
             UserDTO userDTO = UserDTO.builder()
+                    .id(foundUser.getId())
                     .username(foundUser.getUsername())
                     .password(foundUser.getPassword())
                     .role(foundUser.getRole())
@@ -107,9 +110,10 @@ public class AuthController {
     public ResponseEntity<UserDTO> updateUserDetails(@AuthenticationPrincipal User activeUser,
             @RequestBody UserDTO newUserProperties) {
         try {
-            User updatedUser = authService.updateUser(activeUser.getUsername(), newUserProperties);
+            User updatedUser = authService.updateUser(newUserProperties.getId(), newUserProperties);
 
             UserDTO userDTO = UserDTO.builder()
+                    .id(updatedUser.getId())
                     .username(updatedUser.getUsername())
                     .password(updatedUser.getPassword())
                     .role(updatedUser.getRole())
@@ -121,15 +125,42 @@ public class AuthController {
         }
     }
 
-    @GetMapping("/users")
-    public ResponseEntity<List<UserDTO>> getAllUsers(@AuthenticationPrincipal User activeUser) {
+    //Get user by id
+    @GetMapping("/users/{id}")
+    public ResponseEntity<UserDTO> getUserById(@AuthenticationPrincipal User activeUser, @PathVariable String id) {
         try {
             if (activeUser.getRole() != Role.ADMIN) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
             }
-            List<User> users = authService.getAllUsers();
+            User foundUser = authService.getUserById(id);
+
+            UserDTO userDTO = UserDTO.builder()
+                    .id(foundUser.getId())
+                    .username(foundUser.getUsername())
+                    .role(foundUser.getRole())
+                    .enabled(foundUser.isEnabled())
+                    .build();
+            return ResponseEntity.ok(userDTO);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+        }
+    }
+
+    @GetMapping("/users")
+    public ResponseEntity<List<UserDTO>> getAllUsers(@AuthenticationPrincipal User activeUser, @RequestParam(required = false) String username) {
+        try {
+            if (activeUser.getRole() != Role.ADMIN) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+            }
+            List<User> users = new ArrayList<>();
+            if (username != null && !username.isBlank()) {
+                users = authService.getUsersByUsername(username);
+            } else {
+                users = authService.getAllUsers();
+            }
 
             List<UserDTO> userDTOs = users.stream().map(user -> UserDTO.builder()
+                    .id(user.getId())
                     .username(user.getUsername())
                     .password(user.getPassword())
                     .role(user.getRole())
@@ -148,17 +179,18 @@ public class AuthController {
      * @param newUserProperties user details to update
      * @return updated user details
      */
-    @PutMapping("/users/{username}")
+    @PutMapping("/users/{id}")
     public ResponseEntity<UserDTO> updateUserDetailsByAdmin(@AuthenticationPrincipal User activeUser,
-            @PathVariable String username, @RequestBody UserDTO newUserProperties) {
+            @PathVariable String id, @RequestBody UserDTO newUserProperties) {
         try {
             if (activeUser.getRole() != Role.ADMIN) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
             }
 
-            User updatedUser = authService.updateUser(username, newUserProperties);
+            User updatedUser = authService.updateUser(id, newUserProperties);
 
             UserDTO userDTO = UserDTO.builder()
+                    .id(updatedUser.getId())
                     .username(updatedUser.getUsername())
                     .password(updatedUser.getPassword())
                     .role(updatedUser.getRole())
@@ -172,14 +204,15 @@ public class AuthController {
 
     // delete user by id
     @DeleteMapping("/users/{id}")
-    public ResponseEntity<UserDTO> deleteUser(@AuthenticationPrincipal User activeUser, @PathVariable Long id) {
+    public ResponseEntity<UserDTO> deleteUser(@AuthenticationPrincipal User activeUser, @PathVariable String id) {
         try {
             if (activeUser.getRole() != Role.ADMIN) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
             }
-            User deletedUser = authService.deleteUser(id + "");
+            User deletedUser = authService.deleteUser(id);
 
             UserDTO userDTO = UserDTO.builder()
+                    .id(deletedUser.getId())
                     .username(deletedUser.getUsername())
                     .role(deletedUser.getRole())
                     .enabled(deletedUser.isEnabled())

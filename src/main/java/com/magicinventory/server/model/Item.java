@@ -33,9 +33,12 @@ public class Item {
     private String description;
     private String imageId;
     private String userId;
+    private java.util.List<Double> embedding;
+
     public Item(String id) {
         this.id = id;
     }
+
     public Item(ItemDTO itemDTO) {
         this.id = itemDTO.getId();
         this.name = itemDTO.getName();
@@ -47,6 +50,7 @@ public class Item {
         this.userId = itemDTO.getUserId();
         this.additionalData = itemDTO.getAdditionalData();
     }
+
     @Builder.Default
     private HashMap<String, String> additionalData = new HashMap<>();
 }

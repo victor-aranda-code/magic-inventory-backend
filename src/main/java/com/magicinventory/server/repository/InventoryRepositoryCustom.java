@@ -24,4 +24,6 @@ public interface InventoryRepositoryCustom {
 
     List<com.magicinventory.server.model.Item> findItemsByStringMatch(String userId, String match);
 
+    List<com.magicinventory.server.model.Item> findSimilarItems(String userId, java.util.List<Double> embedding);
+
 }

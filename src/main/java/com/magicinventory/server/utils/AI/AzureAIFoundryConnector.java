@@ -87,4 +87,32 @@ public class AzureAIFoundryConnector implements AIConnector {
         }
         throw new RuntimeException("No response from AI");
     }
+
+    @Override
+    public java.util.List<Double> generateEmbedding(String text) {
+        if (text == null || text.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // This is a placeholder. In a real scenario, you'd use the embeddings
+        // deployment name
+        // Make sure "text-embedding-ada-002" or similar is deployed in your Azure AI
+        // resource
+        String embeddingDeploymentName = System.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME");
+        if (embeddingDeploymentName == null) {
+            embeddingDeploymentName = "text-embedding-ada-002";
+        }
+
+        com.azure.ai.openai.models.EmbeddingsOptions embeddingsOptions = new com.azure.ai.openai.models.EmbeddingsOptions(
+                Arrays.asList(text));
+        com.azure.ai.openai.models.Embeddings embeddings = client.getEmbeddings(embeddingDeploymentName,
+                embeddingsOptions);
+
+        if (embeddings.getData().isEmpty()) {
+            throw new RuntimeException("Failed to generate embeddings");
+        }
+
+        java.util.List<Float> floatEmbeddings = embeddings.getData().get(0).getEmbedding();
+        return floatEmbeddings.stream().map(Float::doubleValue).collect(java.util.stream.Collectors.toList());
+    }
 }

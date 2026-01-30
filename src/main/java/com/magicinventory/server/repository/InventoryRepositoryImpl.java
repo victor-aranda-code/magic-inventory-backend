@@ -90,14 +90,45 @@ public class InventoryRepositoryImpl implements InventoryRepositoryCustom {
                                 .build(),
                         org.springframework.data.mongodb.core.aggregation.Aggregation.match(
                                 new Criteria()
-                                .orOperator(
-                                        Criteria.where("name").regex(regex, "i"),
-                                        Criteria.where("description").regex(regex, "i"),
-                                        Criteria.where("category").regex(regex, "i"),
-                                        Criteria.where("location").regex(regex, "i"),
-                                        Criteria.where("additionalDataPairs.v").regex(regex, "i"))
-                                .andOperator(
-                                        Criteria.where("userId").regex(userId, "i"))));
+                                        .orOperator(
+                                                Criteria.where("name").regex(regex, "i"),
+                                                Criteria.where("description").regex(regex, "i"),
+                                                Criteria.where("category").regex(regex, "i"),
+                                                Criteria.where("location").regex(regex, "i"),
+                                                Criteria.where("additionalDataPairs.v").regex(regex, "i"))
+                                        .andOperator(
+                                                Criteria.where("userId").regex(userId, "i"))));
+
+        return mongoTemplate.aggregate(aggregation, "item", com.magicinventory.server.model.Item.class)
+                .getMappedResults();
+    }
+
+    @Override
+    public List<com.magicinventory.server.model.Item> findSimilarItems(String userId, List<Double> embedding) {
+        // Construct the $vectorSearch stage manually as BSON
+        org.bson.Document vectorSearch = new org.bson.Document("$vectorSearch",
+                new org.bson.Document("index", "vector_index")
+                        .append("path", "embedding")
+                        .append("queryVector", embedding)
+                        .append("numCandidates", 100)
+                        .append("limit", 10)
+                        .append("filter", new org.bson.Document("userId", userId)));
+
+        // While CustomAggregationOperation would be cleaner, we can use a raw stage if
+        // we had a way.
+        // Or we use a Custom Stage implementation. Use a simple anonymous class for
+        // Custom Stage.
+
+        org.springframework.data.mongodb.core.aggregation.AggregationOperation vectorSearchStage = context -> vectorSearch;
+
+        org.springframework.data.mongodb.core.aggregation.Aggregation aggregation = org.springframework.data.mongodb.core.aggregation.Aggregation
+                .newAggregation(
+                        vectorSearchStage,
+                        org.springframework.data.mongodb.core.aggregation.Aggregation.project()
+                                .andInclude("name", "category", "description", "location", "imageId", "userId",
+                                        "embedding", "additionalData") // Include fields you want
+                // .andMeta("vectorSearchScore").as("score") // Optional: include score
+                );
 
         return mongoTemplate.aggregate(aggregation, "item", com.magicinventory.server.model.Item.class)
                 .getMappedResults();

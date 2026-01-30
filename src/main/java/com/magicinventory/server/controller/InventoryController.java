@@ -61,7 +61,7 @@ public class InventoryController {
         try {
             if (itemId == null || image == null) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
-            }            
+            }
             // Save the file to the directory and get the generated filename
             String imageId = inventoryService.addImage(itemId, image);
             if (imageId == null) {
@@ -107,6 +107,19 @@ public class InventoryController {
             return ResponseEntity.ok(items);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(null);
+        }
+    }
+
+    @PostMapping("/search")
+    public ResponseEntity<List<Item>> searchItems(@AuthenticationPrincipal User user,
+            @RequestParam(required = false) String query, @RequestParam(required = false) MultipartFile image) {
+        try {
+            List<Item> items = inventoryService.searchSimilarItems(user, query, image);
+            return ResponseEntity.ok(items);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(null);
         }
     }

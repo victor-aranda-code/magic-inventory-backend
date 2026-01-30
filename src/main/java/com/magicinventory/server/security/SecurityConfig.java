@@ -43,6 +43,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers("/api/v1/ai/**").authenticated()
                         .requestMatchers("/inventory/**").authenticated()
                         .requestMatchers("/users/**").authenticated()
                         .anyRequest().authenticated())

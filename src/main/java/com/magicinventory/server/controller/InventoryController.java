@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
-@RequestMapping("/inventory")
+@RequestMapping("/api/v1/inventory")
 public class InventoryController {
 
     private InventoryService inventoryService;
@@ -111,18 +111,7 @@ public class InventoryController {
         }
     }
 
-    @PostMapping("/search")
-    public ResponseEntity<List<Item>> searchItems(@AuthenticationPrincipal User user,
-            @RequestParam(required = false) String query, @RequestParam(required = false) MultipartFile image) {
-        try {
-            List<Item> items = inventoryService.searchSimilarItems(user, query, image);
-            return ResponseEntity.ok(items);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(null);
-        }
-    }
+
 
     @GetMapping("/items/{id}")
     public ResponseEntity<Item> findItemsById(@PathVariable String id) {

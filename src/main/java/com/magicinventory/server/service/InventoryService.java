@@ -18,6 +18,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.magicinventory.server.dto.ItemDTO;
 import com.magicinventory.server.exception.RepositoryInventoryException;
 import com.magicinventory.server.exception.UserException;
 import com.magicinventory.server.model.Item;
@@ -266,10 +267,25 @@ public class InventoryService {
     }
 
     private void updateItemEmbedding(Item item) {
-        String textToVectorize = (item.getName() != null ? "Name: " + item.getName() : "") + " " +
-                (item.getDescription() != null ? "Description: " + item.getDescription() : "") + " " +
+        String textToVectorize = (item.getName() != null ? "Name: " + item.getName() + "\n" : "") +
+                (item.getDescription() != null ? "Description: " + item.getDescription() + "\n" : "") +
                 (item.getCategory() != null ? "Category: " + item.getCategory() : "");
-
+        if (item.getImageId() != null) {
+            try {
+                MultipartFile imageFile = inventoryRepository.getMultipartFileById(item.getImageId());
+                if (imageFile != null) {
+                    ItemDTO metadata = aiService.autocompleteMetadata(imageFile, new ItemDTO(item));
+                    String imageDesc = (metadata.getName() != null ? "Name: " + metadata.getName() + "\n" : "") +
+                            (metadata.getDescription() != null ? "Description: " + metadata.getDescription() + "\n"
+                                    : "")
+                            +
+                            (metadata.getCategory() != null ? "Category: " + metadata.getCategory() : "");
+                    textToVectorize += "\nImage Description:\n" + imageDesc;
+                }
+            } catch (Exception e) {
+                System.err.println("Failed to generate image description: " + e.getMessage());
+            }
+        }
         if (!textToVectorize.trim().isEmpty()) {
             try {
                 List<Double> embedding = aiService.generateEmbedding(textToVectorize);
@@ -288,13 +304,13 @@ public class InventoryService {
             // Generate description from image
             com.magicinventory.server.dto.ItemDTO metadata = aiService.autocompleteMetadata(image,
                     new com.magicinventory.server.dto.ItemDTO());
-            String imageDesc = (metadata.getName() != null ? "Name: " + metadata.getName() : "") + " " +
-                    (metadata.getDescription() != null ? "Description: " + metadata.getDescription() : "") + " " +
+            String imageDesc = (metadata.getName() != null ? "Name: " + metadata.getName() + "\n" : "") +
+                    (metadata.getDescription() != null ? "Description: " + metadata.getDescription() + "\n" : "") +
                     (metadata.getCategory() != null ? "Category: " + metadata.getCategory() : "");
             if (searchText == null) {
-                searchText = imageDesc;
+                searchText = "Image Description:\n" + imageDesc;
             } else {
-                searchText += " " + imageDesc;
+                searchText += "\nImage Description:\n" + imageDesc;
             }
         }
 

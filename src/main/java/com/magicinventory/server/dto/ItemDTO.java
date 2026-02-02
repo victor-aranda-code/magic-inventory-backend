@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.magicinventory.server.model.Item;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 @Getter
@@ -37,6 +38,18 @@ public class ItemDTO {
         this.imageId = imageId;
         this.userId = userId;
         this.additionalData = additionalData;
+    }
+
+    public ItemDTO(Item item) {
+        this.id = item.getId();
+        this.name = item.getName();
+        this.category = item.getCategory();
+        this.datetime = item.getDatetime();
+        this.location = item.getLocation();
+        this.description = item.getDescription();
+        this.imageId = item.getImageId();
+        this.userId = item.getUserId();
+        this.additionalData = item.getAdditionalData();
     }
 
     private static final ObjectMapper objectMapper = new ObjectMapper()

@@ -34,6 +34,8 @@ public class Item {
     private String imageId;
     private String userId;
     private java.util.List<Double> embedding;
+    @org.springframework.data.annotation.Transient
+    private Double score;
 
     public Item(String id) {
         this.id = id;

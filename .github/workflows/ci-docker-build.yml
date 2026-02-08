@@ -47,7 +47,9 @@ jobs:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         JWT_SECRET: ${{ secrets.JWT_SECRET }}
         MONGODB_URI: ${{ secrets.MONGODB_URI }}
-      run: mvn clean verify sonar:sonar -Dspring.profiles.active=local
+        OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        AZURE_ENDPOINT: ${{ secrets.AZURE_ENDPOINT }}
+      run: mvn clean verify sonar:sonar -Dspring.profiles.active=test
     - name: Build with Maven
       run: mvn clean package -DskipTests -Dspring.profiles.active=prod --file pom.xml
     - name: Get version from pom.xml
@@ -87,9 +89,10 @@ jobs:
       run: |
           docker push $PACKAGE_PATH:$VERSION
           docker push $PACKAGE_PATH:latest
-    - name: 'Deploy to Azure Web App'
-      uses: azure/webapps-deploy@v3
-      with:
-        app-name: ${{ secrets.AZURE_WEBAPP_NAME }}
-        publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-        images: '${{ env.PACKAGE_PATH }}:latest'
+    # Deployment to Azure Web App is done in manual-cd.yml workflow
+    #- name: 'Deploy to Azure Web App'
+    #  uses: azure/webapps-deploy@v3
+    #  with:
+    #    app-name: ${{ secrets.AZURE_WEBAPP_NAME }}
+    #    publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+    #    images: '${{ env.PACKAGE_PATH }}:latest'

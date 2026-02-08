@@ -20,21 +20,27 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 
+@Component
 public class AzureAIFoundryConnector implements AIConnector {
-    private OpenAIClient client;
-    private String deploymentName = "gpt-4.1";
+    private final OpenAIClient client;
+    private final String deploymentName;
+    private final String embeddingDeploymentName;
 
-    public AzureAIFoundryConnector() {
-        // variables for authenticating requests to the agent service
-        // String projectEndpoint = System.getenv("PROJECT_ENDPOINT");
-        String modelName = System.getenv("OPENAI_API_KEY");
-        String endpoint = System.getenv("AZURE_ENDPOINT");
+    public AzureAIFoundryConnector(
+            @Value("${azure.openai.api-key}") String apiKey,
+            @Value("${azure.openai.endpoint}") String endpoint,
+            @Value("${azure.openai.deployment-name:gpt-4.1}") String deploymentName,
+            @Value("${azure.openai.embedding-deployment-name:text-embedding-ada-002}") String embeddingDeploymentName) {
 
+        this.deploymentName = deploymentName;
+        this.embeddingDeploymentName = embeddingDeploymentName;
         this.client = new OpenAIClientBuilder()
-                .credential(new AzureKeyCredential(modelName))
+                .credential(new AzureKeyCredential(apiKey))
                 .endpoint(endpoint)
                 .buildClient();
     }
@@ -86,5 +92,24 @@ public class AzureAIFoundryConnector implements AIConnector {
             return content;
         }
         throw new RuntimeException("No response from AI");
+    }
+
+    @Override
+    public java.util.List<Double> generateEmbedding(String text) {
+        if (text == null || text.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        com.azure.ai.openai.models.EmbeddingsOptions embeddingsOptions = new com.azure.ai.openai.models.EmbeddingsOptions(
+                Arrays.asList(text));
+        com.azure.ai.openai.models.Embeddings embeddings = client.getEmbeddings(embeddingDeploymentName,
+                embeddingsOptions);
+
+        if (embeddings.getData().isEmpty()) {
+            throw new RuntimeException("Failed to generate embeddings");
+        }
+
+        java.util.List<Float> floatEmbeddings = embeddings.getData().get(0).getEmbedding();
+        return floatEmbeddings.stream().map(Float::doubleValue).collect(java.util.stream.Collectors.toList());
     }
 }

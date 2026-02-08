@@ -47,7 +47,7 @@ public class AuthControllerTest {
         public void testRegister_ValidUser() throws Exception {
                 RegisterRequest request = new RegisterRequest("newuser", "password123", Role.USER);
 
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/register")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(request)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -59,12 +59,12 @@ public class AuthControllerTest {
         @Test
         public void testRegister_DuplicateUsername() throws Exception {
                 RegisterRequest request = new RegisterRequest("existinguser", "password123", Role.USER);
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/register")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(request)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
 
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/register")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(request)))
                                 .andExpect(MockMvcResultMatchers.status().isConflict());
@@ -74,7 +74,7 @@ public class AuthControllerTest {
         public void testRegister_MissingFields() throws Exception {
                 RegisterRequest request = new RegisterRequest(null, "password123", Role.USER);
 
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/register")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(request)))
                                 .andExpect(MockMvcResultMatchers.status().isBadRequest());
@@ -94,12 +94,12 @@ public class AuthControllerTest {
 
                 LoginRequest request = new LoginRequest("testuser", rawPassword);
 
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/register")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(existingUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
 
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/login")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/login")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(request)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -112,7 +112,7 @@ public class AuthControllerTest {
         public void testLogin_InvalidCredentials() throws Exception {
                 LoginRequest request = new LoginRequest("nonexistent", "wrongpassword");
 
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/login")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/login")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(request)))
                                 .andExpect(MockMvcResultMatchers.status().isUnauthorized());
@@ -122,7 +122,7 @@ public class AuthControllerTest {
         public void testLogin_MissingFields() throws Exception {
                 LoginRequest request = new LoginRequest(null, "password123");
 
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/login")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/login")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(request)))
                                 .andExpect(MockMvcResultMatchers.status().isBadRequest());
@@ -130,7 +130,7 @@ public class AuthControllerTest {
 
         @Test
         public void testProtectedEndpoint_WithoutAuth() throws Exception {
-                mockMvc.perform(MockMvcRequestBuilders.get("/inventory/items"))
+                mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/inventory/items"))
                                 .andExpect(MockMvcResultMatchers.status().isForbidden());
         }
 
@@ -143,12 +143,12 @@ public class AuthControllerTest {
                                 .enabled(true)
                                 .build();
 
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/register")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(activeUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
 
-                mockMvc.perform(MockMvcRequestBuilders.get("/users/me")
+                mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/auth/users/me")
                                 .with(user(activeUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andExpect(MockMvcResultMatchers.jsonPath("$.username").value("testuser"))
@@ -164,7 +164,7 @@ public class AuthControllerTest {
                                 .enabled(true)
                                 .build();
 
-                mockMvc.perform(MockMvcRequestBuilders.get("/users/me")
+                mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/auth/users/me")
                                 .with(user(activeUser)))
                                 .andExpect(MockMvcResultMatchers.status().isBadRequest());
         }
@@ -178,12 +178,12 @@ public class AuthControllerTest {
                                 .enabled(true)
                                 .build();               
 
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/register")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(activeUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
 
-                String response = mockMvc.perform(MockMvcRequestBuilders.get("/users/me")
+                String response = mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/auth/users/me")
                                 .with(user(activeUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andReturn().getResponse().getContentAsString();
@@ -197,7 +197,7 @@ public class AuthControllerTest {
                                 .build();
                 activeUser.setId(userDTO.getId());
 
-                mockMvc.perform(MockMvcRequestBuilders.put("/users/me")
+                mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/auth/users/me")
                                 .with(user(activeUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(updateRequest)))
@@ -228,12 +228,12 @@ public class AuthControllerTest {
                                 .build();
 
                 userRepository.save(adminUser);
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/register")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(targetUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
 
-                String response = mockMvc.perform(MockMvcRequestBuilders.get("/users?username=targetuser")
+                String response = mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/auth/users?username=targetuser")
                                 .with(user(adminUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andReturn().getResponse().getContentAsString();
@@ -242,7 +242,7 @@ public class AuthControllerTest {
                 UserDTO userDTO = userDTOs.get(0);
                 updateRequest.setId(userDTO.getId());
 
-                mockMvc.perform(MockMvcRequestBuilders.put("/users/" + updateRequest.getId())
+                mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/auth/users/" + updateRequest.getId())
                                 .with(user(adminUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(updateRequest)))
@@ -273,12 +273,12 @@ public class AuthControllerTest {
                                 .build();
 
                 userRepository.save(adminUser);
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/register")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(targetUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
 
-                String response = mockMvc.perform(MockMvcRequestBuilders.get("/users?username=targetuser")
+                String response = mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/auth/users?username=targetuser")
                                 .with(user(adminUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andReturn().getResponse().getContentAsString();
@@ -287,7 +287,7 @@ public class AuthControllerTest {
                 UserDTO userDTO = userDTOs.get(0);
                 updateRequest.setId(userDTO.getId());
 
-                mockMvc.perform(MockMvcRequestBuilders.put("/users/" + updateRequest.getId())
+                mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/auth/users/" + updateRequest.getId())
                                 .with(user(adminUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(updateRequest)))
@@ -295,7 +295,7 @@ public class AuthControllerTest {
                                 .andExpect(MockMvcResultMatchers.jsonPath("$.username").value("targetuser"))
                                 .andExpect(MockMvcResultMatchers.jsonPath("$.enabled").value(false));
 
-                mockMvc.perform(MockMvcRequestBuilders.put("/users/me")
+                mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/auth/users/me")
                                 .with(user(targetUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(updateRequest)))
@@ -324,16 +324,16 @@ public class AuthControllerTest {
                                 .enabled(true)
                                 .build();
 
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/register")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(oneUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/register")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(targetUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
 
-                mockMvc.perform(MockMvcRequestBuilders.put("/users/me")
+                mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/auth/users/me")
                                 .with(user(oneUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(updateRequest)))
@@ -362,12 +362,12 @@ public class AuthControllerTest {
                                 .build();
 
                 userRepository.save(adminUser);
-                mockMvc.perform(MockMvcRequestBuilders.post("/auth/register")
+                mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(targetUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk());
 
-                String response = mockMvc.perform(MockMvcRequestBuilders.get("/users?username=targetuser")
+                String response = mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/auth/users?username=targetuser")
                                 .with(user(adminUser)))
                                 .andExpect(MockMvcResultMatchers.status().isOk())
                                 .andReturn().getResponse().getContentAsString();
@@ -376,7 +376,7 @@ public class AuthControllerTest {
                 UserDTO userDTO = userDTOs.get(0);
                 updateRequest.setId(userDTO.getId());
 
-                mockMvc.perform(MockMvcRequestBuilders.put("/users/" + updateRequest.getId())
+                mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/auth/users/" + updateRequest.getId())
                                 .with(user(adminUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(updateRequest)))
@@ -399,7 +399,7 @@ public class AuthControllerTest {
                                 .username("targetuser")
                                 .build();
 
-                mockMvc.perform(MockMvcRequestBuilders.put("/users/" + updateRequest.getUsername())
+                mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/auth/users/" + updateRequest.getUsername())
                                 .with(user(regularUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(updateRequest)))

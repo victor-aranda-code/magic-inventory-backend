@@ -19,16 +19,36 @@ public interface InventoryRepository extends MongoRepository<Item, String>, Inve
     List<Item> findByImageId(String imageId);
 
     // find Items that match a string in any of their properties
-   /* @Query("{$or: [" +
-            "{'name': {$regex: ?0, $options: 'i'}}, " +
-            "{'description': {$regex: ?0, $options: 'i'}}, " +
-            "{'category': {$regex: ?0, $options: 'i'}}, " +
-            "{'location': {$regex: ?0, $options: 'i'}}" +
-            "]}")*/
+    /*
+     * @Query("{$or: [" +
+     * "{'name': {$regex: ?0, $options: 'i'}}, " +
+     * "{'description': {$regex: ?0, $options: 'i'}}, " +
+     * "{'category': {$regex: ?0, $options: 'i'}}, " +
+     * "{'location': {$regex: ?0, $options: 'i'}}" +
+     * "]}")
+     */
     @Query("{$text: {$search: ?0}}")
     List<Item> findByNameContaining(String matchString);
 
     String getNameByImageId(String id);
 
+    // Exists imageId with userId
+    @Query(value = "{ 'imageId': ?0, 'userId': ?1 }", exists = true)
+    boolean existsImageIdWithUserId(String imageId, String userId);
+
+    // Exists imageId
+    @Query(value = "{ 'imageId': ?0}", exists = true)
+    boolean existsImageId(String imageId);
+
+    // Exists itemId
+    @Query(value = "{ 'id': ?0}", exists = true)
+    boolean existsItemId(String itemId);
+
+    // Exists itemId with userId
+    @Query(value = "{ 'id': ?0, 'userId': ?1 }", exists = true)
+    boolean existsItemIdWithUserId(String itemId, String userId);
+
+    @Query("{ 'userId': ?0 }")
+    List<Item> findAllByUserId(String userId);
 
 }

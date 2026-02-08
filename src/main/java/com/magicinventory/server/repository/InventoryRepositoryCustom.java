@@ -20,8 +20,12 @@ public interface InventoryRepositoryCustom {
 
     InputStream getResourceById(String id);
 
+    org.springframework.web.multipart.MultipartFile getMultipartFileById(String id);
+
     String getNameByImageId(String id);
 
-    List<com.magicinventory.server.model.Item> findItemsByStringMatch(String match);
+    List<com.magicinventory.server.model.Item> findItemsByStringMatch(String userId, String match);
+
+    List<com.magicinventory.server.model.Item> findSimilarItems(String userId, java.util.List<Double> embedding);
 
 }

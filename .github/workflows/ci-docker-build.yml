@@ -49,7 +49,7 @@ jobs:
         MONGODB_URI: ${{ secrets.MONGODB_URI }}
         OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         AZURE_ENDPOINT: ${{ secrets.AZURE_ENDPOINT }}
-      run: mvn clean verify sonar:sonar -Dspring.profiles.active=local
+      run: mvn clean verify sonar:sonar -Dspring.profiles.active=test
     - name: Build with Maven
       run: mvn clean package -DskipTests -Dspring.profiles.active=prod --file pom.xml
     - name: Get version from pom.xml

@@ -4,17 +4,16 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.magicinventory.server.dto.ItemDTO;
 import com.magicinventory.server.utils.ai.AIConnector;
-import com.magicinventory.server.utils.ai.AzureAIFoundryConnector;
 
 import org.springframework.stereotype.Service;
 
 @Service
 public class AIService {
 
-    private AIConnector aiConnector;
+    private final AIConnector aiConnector;
 
-    public AIService() {
-        this.aiConnector = new AzureAIFoundryConnector();
+    public AIService(AIConnector aiConnector) {
+        this.aiConnector = aiConnector;
     }
 
     public java.util.List<Double> generateEmbedding(String text) {

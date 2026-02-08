@@ -19,3 +19,5 @@ services:
       # The following variables should be defined in the Azure Web App Application Settings
       - MONGODB_URI=${MONGODB_URI}
       - JWT_SECRET=${JWT_SECRET}
+      - AZURE_ENDPOINT=${AZURE_ENDPOINT}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}

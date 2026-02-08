@@ -41,7 +41,6 @@ public class AIController {
             ItemDTO itemDTO = aiService.autocompleteMetadata(image, metadata);
             return ResponseEntity.ok(itemDTO);
         } catch (Exception e) {
-            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
         }
     }
@@ -54,7 +53,6 @@ public class AIController {
             List<Item> items = inventoryService.searchSimilarItems(user, query, image);
             return ResponseEntity.ok(items);
         } catch (Exception e) {
-            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(null);
         }
